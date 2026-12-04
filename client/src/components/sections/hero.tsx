@@ -20,7 +20,7 @@ export default function Hero() {
         </h1>
 
         <p className="mt-6 max-w-3xl text-[17px] leading-relaxed text-muted-foreground md:text-lg">
-          Incoming @ Optiver. CS at Purdue. Previously Amazon, Handshake,
+          Incoming @ Optiver. CS at Purdue. Previously Amazon, Mercor,
           and Caterpillar.
         </p>
 

@@ -45,8 +45,8 @@ export const EXPERIENCES = [
     technologies: ["PyTorch", "Kubernetes", "Azure", "MLOps"],
   },
   {
-    id: "handshake",
-    company: "Handshake",
+    id: "mercor",
+    company: "Mercor",
     role: "AI Engineer",
     period: "2025",
     location: "AI / Alignment",
