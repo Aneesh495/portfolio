@@ -1,6 +1,6 @@
 export const PROFILE = {
   name: "Aneesh Krishna",
-  email: "parthas6@purdue.edu",
+  email: "hi@aneeshkrishna.dev",
   location: "New York City",
   university: "Purdue University",
   github: "https://github.com/Aneesh495",
