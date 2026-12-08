@@ -87,7 +87,7 @@ export default function TicTacToe() {
   useEffect(() => {
     if (isAIMode && currentPlayer === 'O' && !winner && !isDraw) {
       setIsAIThinking(true);
-      setTimeout(() => {
+      const moveTimer = window.setTimeout(() => {
         const aiMove = findBestMove(board);
         if (aiMove !== -1) {
           const newBoard = [...board];
@@ -105,6 +105,7 @@ export default function TicTacToe() {
         }
         setIsAIThinking(false);
       }, 500);
+      return () => window.clearTimeout(moveTimer);
     }
   }, [currentPlayer, isAIMode, board, winner, isDraw]);
 
