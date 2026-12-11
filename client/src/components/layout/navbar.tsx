@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Menu, Moon, Sun, X } from "lucide-react";
 import { Container } from "@/components/layout/page-shell";
 import { useTheme } from "@/components/ui/theme-provider";
@@ -13,6 +13,7 @@ const NAV = [
 export default function Navbar({ activeId }: { activeId?: string }) {
   const { theme, setTheme } = useTheme();
   const [open, setOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -30,6 +31,13 @@ export default function Navbar({ activeId }: { activeId?: string }) {
 
   return (
     <header
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && open) {
+          event.preventDefault();
+          setOpen(false);
+          menuButton.current?.focus();
+        }
+      }}
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition-colors duration-300",
         scrolled || open
@@ -58,6 +66,7 @@ export default function Navbar({ activeId }: { activeId?: string }) {
         </nav>
 
         <button
+          ref={menuButton}
           type="button"
           onClick={() => setOpen((v) => !v)}
           className="text-foreground md:hidden"
