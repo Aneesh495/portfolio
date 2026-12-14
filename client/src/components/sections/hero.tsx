@@ -25,7 +25,7 @@ export default function Hero() {
                 href={link.href}
                 target={link.href.startsWith("https://") ? "_blank" : undefined}
                 rel={link.href.startsWith("https://") ? "noopener noreferrer" : undefined}
-                className="rounded-sm py-1 text-foreground transition-opacity hover:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="rounded-sm py-1 text-[hsl(var(--link))] transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 {link.label}
               </a>
@@ -43,7 +43,7 @@ export default function Hero() {
             <span className="mt-1 block font-display text-[2rem] leading-none text-foreground">Engineering notes</span>
             <span className="mt-1.5 block text-[13px] text-muted-foreground">Six projects, taken apart.</span>
           </span>
-          <span aria-hidden="true" className="pr-1 text-xl text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground">↗</span>
+          <span aria-hidden="true" className="pr-1 text-xl text-[hsl(var(--link))] transition-transform group-hover:translate-x-0.5 group-hover:text-foreground">↗</span>
         </a>
       </Container>
     </section>

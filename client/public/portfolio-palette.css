@@ -1,0 +1,39 @@
+/* Shared by the homepage and standalone writing pages. HSL channels support opacity utilities. */
+:root {
+  color-scheme: dark;
+  --background: 60.000 6.977% 8.431%;
+  --foreground: 40.000 33.333% 92.941%;
+  --surface: 40.000 9.091% 12.941%;
+  --raised: 48.000 9.091% 10.784%;
+  --border: 38.182 8.397% 25.686%;
+  --link: 33.333 60.902% 73.922%;
+  --muted-foreground: 37.895 12.583% 70.392%;
+  --muted: var(--surface);
+  --popover: var(--raised);
+  --card: var(--raised);
+  --input: var(--border);
+  --primary: var(--foreground);
+  --secondary: var(--surface);
+  --accent: var(--surface);
+  --ring: var(--link);
+  --primary-foreground: var(--background);
+  --popover-foreground: var(--foreground);
+  --card-foreground: var(--foreground);
+  --secondary-foreground: var(--foreground);
+  --accent-foreground: var(--foreground);
+  --destructive: 0 62% 40%;
+  --destructive-foreground: 0 0% 98%;
+  --radius: 0.5rem;
+}
+
+:root.light {
+  color-scheme: light;
+  --background: 45.000 36.364% 95.686%;
+  --foreground: 42.000 16.667% 11.765%;
+  --surface: 41.538 28.889% 91.176%;
+  --raised: 40.000 50.000% 97.647%;
+  --border: 37.143 17.647% 76.667%;
+  --link: 31.139 61.240% 25.294%;
+  --muted-foreground: 37.500 10.000% 31.373%;
+  --destructive: 0 72% 51%;
+}

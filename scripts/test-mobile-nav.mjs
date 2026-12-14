@@ -32,6 +32,37 @@ try {
   await page.waitForURL('**/#projects');
   assert.equal(await menu.getAttribute('aria-expanded'), 'false', 'a chosen link should close the menu');
   console.log('Verified keyboard opening, Escape dismissal, focus return and navigation to Projects on mobile.');
+  const palettePage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await palettePage.route('**/*', route => new URL(route.request().url()).origin === origin
+    ? route.continue() : route.abort());
+  await palettePage.goto(origin);
+  const colors = async (secondary, link, divider) => palettePage.evaluate(({ secondary, link, divider }) => {
+    const body = getComputedStyle(document.body);
+    const styled = (selector) => getComputedStyle(document.querySelector(selector));
+    return [body.backgroundColor, body.color, styled(secondary).color,
+      styled(link).color, styled(divider).borderBottomColor, body.colorScheme];
+  }, { secondary, link, divider });
+  const palettes = [];
+  for (const mode of ['light', 'dark']) {
+    await palettePage.evaluate(mode => localStorage.setItem('portfolio-theme', mode), mode);
+    await palettePage.goto(origin);
+    await palettePage.getByText('CS at Purdue', { exact: true }).waitFor();
+    const home = await colors('#home p', '#home nav a', '#home a[aria-label="Engineering notes"]');
+    assert.equal(home.at(-1), mode);
+    palettes.push(home);
+    await palettePage.getByRole('link', { name: 'Engineering notes', exact: true }).click();
+    await palettePage.locator('.essay-list').waitFor();
+    assert.deepEqual(await colors('.dek', '.essay-list .arrow', '.site-nav'), home,
+      'Writing index should use the homepage palette in ' + mode);
+    await palettePage.locator('.essay-list a').first().click();
+    await palettePage.locator('article .prose').waitFor();
+    assert.deepEqual(await colors('.dek', '.meta a', '.site-nav'), home,
+      'Essay should use the homepage palette in ' + mode);
+  }
+  assert.notDeepEqual(...palettes);
+  await palettePage.close();
+  console.log('Verified identical background, primary text, secondary text, link, and divider colors in both themes.');
+
   await page.goto(origin);
   const notes = page.getByRole('link', { name: 'Engineering notes' });
   assert.equal(await notes.getAttribute('href'), '/writing/');
