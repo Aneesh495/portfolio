@@ -43,6 +43,11 @@ try {
   assert.equal(new URL(page.url()).pathname, '/writing/');
   await page.getByRole('heading', { name: 'Engineering notes', exact: true }).waitFor();
   assert.equal(await page.locator('.essay-list a').count(), 6);
+  assert.equal(await page.getByRole("link", { name: "← Selected work", exact: true }).getAttribute("href"), "/#projects");
+  assert.deepEqual(await page.locator(".index-foot").evaluate(footer => {
+    const css = getComputedStyle(footer);
+    return [css.borderTopWidth, css.marginTop];
+  }), ["0px", "0px"]);
   assert.ok(!(await page.locator('main').innerText()).includes(String.fromCharCode(0x2014)));
   const standalone = await browser.newPage({ viewport: { width: 360, height: 760 }, javaScriptEnabled: false });
   await standalone.route('**/*', route => new URL(route.request().url()).origin === origin
@@ -62,14 +67,18 @@ try {
   }
   await standalone.close();
   // The theme must travel with same-tab navigation in both directions.
-  await page.getByRole("button", { name: "Light mode", exact: true }).click();
+  const lightToggle = page.getByRole("button", { name: "Light mode", exact: true });
+  assert.equal(await lightToggle.locator("use").getAttribute("href"), "/theme-icons.svg#sun");
+  await lightToggle.click();
   assert.equal(await page.evaluate(() => document.documentElement.classList.contains("light")), true);
   await page.reload();
   await page.getByRole("button", { name: "Dark mode", exact: true }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Dark mode", exact: true }).locator("use").getAttribute("href"), "/theme-icons.svg#moon");
   assert.equal(await page.getByRole("link", { name: "All essays", exact: true }).count(), 0);
   assert.ok((await page.locator(".essay-list .eyebrow").first().innerText()).includes("·"));
   const titles = await page.locator(".essay-list .row-title").allTextContents();
   const slugs = ["stratum", "cinder", "cathode", "planck", "splice", "caissa"];
+  const fields = ["Operating systems", "Compilers", "Graphics", "Assembly", "Unix", "Chess"];
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin });
   const auditLinks = async () => {
     const problems = await page.locator("a[href]").evaluateAll(links => links.flatMap(a => {
@@ -84,6 +93,7 @@ try {
 
   await page.locator(".essay-list a").nth(2).click();
   await page.getByRole("button", { name: "Dark mode", exact: true }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Dark mode", exact: true }).locator("use").getAttribute("href"), "/theme-icons.svg#moon");
   await page.getByRole("button", { name: "Dark mode", exact: true }).press("Enter");
   assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme), "dark");
   const neighboring = page.getByRole("navigation", { name: "Adjacent essays" });
@@ -99,6 +109,8 @@ try {
   for (let i = 0; i < slugs.length; i++) {
     await page.goto(origin + "/writing/" + slugs[i] + "/");
     assert.equal(await page.locator("h1").textContent(), titles[i]);
+    assert.equal((await page.locator(".mast .eyebrow").textContent()).toLowerCase(),
+      (slugs[i] + " / " + fields[i]).toLowerCase());
     assert.equal(await page.locator(".meta").innerText(), "Source on GitHub ↗");
     assert.equal(await page.locator(".essay-neighbors [rel=prev]").count(), i > 0 ? 1 : 0);
     assert.equal(await page.locator(".essay-neighbors [rel=next]").count(), i < slugs.length - 1 ? 1 : 0);
@@ -108,12 +120,14 @@ try {
 
   await page.getByRole("link", { name: /Aneesh Krishna/ }).click();
   await page.getByRole("button", { name: "Toggle theme" }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Toggle theme" }).locator("use").getAttribute("href"), "/theme-icons.svg#sun");
   assert.equal(await page.evaluate(() => document.documentElement.classList.contains("dark")), true);
   await auditLinks();
   await page.getByRole("button", { name: "Toggle theme" }).press("Enter");
   await page.waitForFunction(() => document.documentElement.classList.contains("light"));
   await notes.click();
   await page.getByRole("button", { name: "Dark mode", exact: true }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Dark mode", exact: true }).locator("use").getAttribute("href"), "/theme-icons.svg#moon");
   await page.goBack();
   await notes.waitFor();
   assert.equal(await page.evaluate(() => document.documentElement.classList.contains("light")), true);
@@ -141,15 +155,21 @@ try {
   await backTop.click();
   await page.waitForFunction(() => window.scrollY < 4);
   await page.setViewportSize({ width: 360, height: 780 });
-  await page.goto(origin + "/writing/cinder/");
-  const scroller = page.getByRole("region", { name: "Code sample, scroll horizontally" }).last();
-  await scroller.waitFor();
-  const overflowCue = scroller.locator("..").locator(".code-overflow");
-  assert.equal(await overflowCue.innerText(), "Scroll for more →");
-  await scroller.focus();
-  await scroller.evaluate(pre => { pre.scrollLeft = pre.scrollWidth; });
-  await page.getByText("← Scroll back", { exact: true }).waitFor();
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+  for (const [slug, excerpt] of [
+    ["stratum", "[PASS] WAL replay"],
+    ["cinder", "00000000000000cb"],
+    ["splice", "worker"],
+  ]) {
+    await page.goto(origin + "/writing/" + slug + "/");
+    const scroller = page.getByRole("region", { name: "Code sample, scroll horizontally" }).filter({ hasText: excerpt });
+    await scroller.waitFor();
+    const overflowCue = scroller.locator("..").locator(".code-overflow");
+    assert.equal(await overflowCue.innerText(), "Scroll for more →");
+    await scroller.focus();
+    await scroller.evaluate(pre => { pre.scrollLeft = pre.scrollWidth; });
+    await overflowCue.filter({ hasText: "← Scroll back" }).waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+  }
   console.log("Verified shared theme, clipboard, neighboring essays, link behavior, homepage grid and project artifact.");
 
 } finally {

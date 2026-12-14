@@ -4,7 +4,7 @@ Caissa collected 229,582 self-play games to train a neural evaluator. The finish
 
 The shipping build starts with the classical evaluator. The neural one is included, but you have to opt in.
 
-The model hadn’t failed to learn. It did better on held-out positions, where the target combines what happened in the game with what the classical engine predicted. It also ran inside the same C++ engine that generated the data. Then it played 4,000 games against the original evaluator: 1,274 wins, 746 draws, 1,980 losses. The numbers were good enough to settle what to ship. They weren’t enough to settle why it lost.
+The model scored better on held-out positions, where the target combines the game result with the classical engine’s prediction. Against the original evaluator it went 1,274 wins, 746 draws, and 1,980 losses. Both versions used the same search code.
 
 ## What a number does inside a chess engine
 
@@ -20,11 +20,11 @@ The training setup gives the network two targets: how an original self-play game
 
 Caissa keeps its classical score and lets the model make a small correction. That sets up a testable question: does this correction help the existing engine choose moves?
 
-At search speed, the price of one prediction matters. If a knight goes from g1 to f3, rebuilding the network’s view of every piece would repeat work already done before the move. Caissa keeps a running sum for each king’s point of view. A normal piece move removes the contribution from its old square and adds the one from its new square. If the king moves far enough to change which region it occupies, its side of the calculation can need a refresh. And when the search backs up to try another move, both the board and the running sums have to return to the same earlier position. The [native inference code](https://github.com/Aneesh495/caissa/blob/0cff34274526f2ccb3f5e8c3a70b7f84815f7d94/src/network.cpp) checks that the saved evaluation state belongs to the current board. A plausible number from the wrong board would be harder to spot than a crash.
+At search speed, the price of one prediction matters. If a knight goes from g1 to f3, rebuilding the network’s view of every piece would repeat work already done before the move. Caissa keeps a running sum for each king’s point of view. A normal piece move removes the contribution from its old square and adds the one from its new square. If the king moves far enough to change which region it occupies, its side of the calculation can need a refresh. And when the search backs up to try another move, both the board and the running sums have to return to the same earlier position. The [native inference code](https://github.com/Aneesh495/caissa/blob/0cff34274526f2ccb3f5e8c3a70b7f84815f7d94/src/network.cpp) checks that the saved evaluation state belongs to the current board.
 
 ## Give it a clock
 
-A prediction test is tidy: you have a fixed set of positions and labels. A chess match is messier. Engines can get lucky with openings. A slow evaluator can use up time that would otherwise buy another layer of search. And a model can improve its average prediction while making a few close move choices worse. Those close choices are the ones the engine actually has to make.
+The prediction test gives both evaluators the same positions. A timed match doesn’t: a slower evaluator can leave the engine with fewer positions searched, and a small change in score can send it down a different line.
 
 The arena plays both colors from each opening, to avoid confusing a good starting position with a good evaluator. In the main test, both sides got 100 milliseconds per move, and the neural side assigned the model a 10% share of the score. You can check the headline result with a calculator: add half the 746 draws to the 1,274 wins, then divide by 4,000. That’s **41.175%**, or about **62 Elo below classical** in this matchup. The recorded interval was about 53 to 71 Elo below, resampling opening groups together rather than pretending each game was unrelated to the others. There were no crashes, illegal moves or time forfeits to explain the deficit.
 
@@ -36,21 +36,25 @@ This is a selection from the [independent verifier’s receipt](https://github.c
   "reason": "full neural contribution failed its predeclared Elo endpoint",
   "observed": {
     "games": 4000,
+    "wins": 1274,
+    "draws": 746,
+    "losses": 1980,
     "unfinished_games": 0,
     "score": 0.41175,
+    "elo_difference": -61.97133120250674,
     "elo_95": [-71.25118915211876, -52.86705335433566]
   }
 }
 ```
 
-“Rejected” didn’t mean the arena crashed or ran short. The protocol required at least +50 Elo with the lower end of the 95% interval above zero. The match finished and missed that bar.
+The protocol required at least +50 Elo, with the lower end of the 95% interval above zero. All 4,000 games finished.
 
 A separate verifier reconstructed the games and checked the recorded moves, suggested lines, budget requests and terminal decisions. It also recomputed the result. The [experiment record](https://github.com/Aneesh495/caissa/blob/0cff34274526f2ccb3f5e8c3a70b7f84815f7d94/results/full-neural-v3-2026-10-25/README.md) records the failed target. Some older bulk evidence is [no longer available](https://github.com/Aneesh495/caissa/blob/0cff34274526f2ccb3f5e8c3a70b7f84815f7d94/docs/ARTIFACT_RETENTION.md), so the surviving receipt isn’t a promise that you can reconstruct that historical campaign from a fresh clone today.
 
-There was a genuine numerical improvement afterward. The first tested encoding of the selected model missed its error limit. A higher-precision encoding of the same checkpoint passed a fresh 100,000-position probe. That belongs in the [model card](https://github.com/Aneesh495/caissa/blob/0cff34274526f2ccb3f5e8c3a70b7f84815f7d94/docs/MODEL_CARD.md). It doesn’t change the engine that played those 4,000 games, and the [later match](https://github.com/Aneesh495/caissa/blob/0cff34274526f2ccb3f5e8c3a70b7f84815f7d94/docs/STRENGTH_V4.md) still gave no evidence of a gain. Classical led by roughly 64 Elo over the 3,997 games that finished. Three hit the move limit, so the full run didn’t clear the verification gate. I’d want to give both sides the same number of searched positions in one test and the same time in another. Fixed work makes it easier to see what the scores themselves change. The clock tells you if that change was worth paying for.
+There was a genuine numerical improvement afterward. The first tested encoding of the selected model missed its error limit. A higher-precision encoding of the same checkpoint passed a fresh 100,000-position probe. That belongs in the [model card](https://github.com/Aneesh495/caissa/blob/0cff34274526f2ccb3f5e8c3a70b7f84815f7d94/docs/MODEL_CARD.md). It doesn’t change the engine that played those 4,000 games, and the [later match](https://github.com/Aneesh495/caissa/blob/0cff34274526f2ccb3f5e8c3a70b7f84815f7d94/docs/STRENGTH_V4.md) still gave no evidence of a gain. Classical led by roughly 64 Elo over the 3,997 games that finished. Three hit the move limit, so the full run didn’t clear the verification gate.
 
 ## The version you actually download
 
-The release uses classical evaluation. Its public [strength archive](https://github.com/Aneesh495/caissa/releases/tag/v0.1.0) covers a separate test against Stockfish 19, with the game records and replay instructions. Four of Caissa’s 15 wins over unrestricted Stockfish were on the clock. The [report](https://github.com/Aneesh495/caissa/blob/0cff34274526f2ccb3f5e8c3a70b7f84815f7d94/docs/RELEASE_STRENGTH.md) leaves them in and shows how the estimate changes if you score all four the other way: from about −286 to −346 relative Elo. Neither number is a human chess rating. The difference tells you how much four clock losses in one short match could move a headline.
+The release uses classical evaluation. Its public [strength archive](https://github.com/Aneesh495/caissa/releases/tag/v0.1.0) covers a separate test against Stockfish 19, with the game records and replay instructions. In 96 games against unrestricted Stockfish, each engine had 50 milliseconds per move. Four of Caissa’s 15 wins were Stockfish time forfeits. The [report](https://github.com/Aneesh495/caissa/blob/0cff34274526f2ccb3f5e8c3a70b7f84815f7d94/docs/RELEASE_STRENGTH.md) leaves them in and shows how the estimate changes if you score all four the other way: from about −286 to −346 relative Elo. Both estimates are relative to that Stockfish configuration.
 
-The next experiment I’d run starts with positions where the two versions choose different moves. Give both the same number of searched positions first, then run the match on a clock. If a model helps at fixed search work but loses its lead at equal time, that’s evidence to look at the cost of evaluation. The existing match can’t tell those cases apart.
+For the next test I’d use the same opening pairs twice: once with equal node budgets and once with equal time. Record nodes per second alongside the match scores. That would help separate the cost of running the model from the value of its move choices.

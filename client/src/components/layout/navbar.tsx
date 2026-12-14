@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Menu, Moon, Sun, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { Container } from "@/components/layout/page-shell";
 import { useTheme } from "@/components/ui/theme-provider";
 import { cn } from "@/lib/utils";
@@ -83,7 +83,9 @@ export default function Navbar({ activeId }: { activeId?: string }) {
           className="grid size-9 place-items-center text-muted-foreground transition-colors hover:text-foreground"
           aria-label="Toggle theme"
         >
-          {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          <svg width={16} height={16} aria-hidden="true">
+            <use href={isDark ? "/theme-icons.svg#sun" : "/theme-icons.svg#moon"} />
+          </svg>
         </button>
       </Container>
 

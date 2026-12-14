@@ -36,8 +36,6 @@ The first pipeline counts zero lines. The file contains `north wing` and `note`.
 
 Here’s the move that makes this work: `2>&1` makes error output a copy of **where regular output goes right now**. A pipeline initially connects the first program’s regular output to the next program. In the first command, `>run.log` replaces that connection before the copy, so both outputs go to the file. In the second, the copy happens first. Error output keeps its connection to the pipe even after regular output moves to the file. `wc` counts the note.
 
-The key is when the duplicate happens. A later redirection changes descriptor 1, not every descriptor that once pointed where it pointed.
-
 ## Remember the quotes long enough
 
 The same command has an earlier trap: `"$label"` contributes one argument, even though its value contains a space. Meanwhile, the single quotes around the worker’s script are why `"$1"` reaches the inner shell instead of being expanded by the outer one. A lexer that throws away its quote information too soon can produce something that looks like the right text but no longer knows what to do with it.
@@ -58,13 +56,13 @@ Splice [stores a status for each stage](https://github.com/Aneesh495/splice/blob
 
 
 
-File handles have their own version of this problem. A reader only sees the end of a pipe after the last copy of its writing end is closed. If the parent keeps an unnecessary copy, a downstream program can wait for more input even after the producer finishes. Closing what the shell no longer owns is part of delivering the correct answer, not cleanup to do afterward.
+A reader sees end-of-file only after every copy of the pipe’s write end is closed. If the shell keeps its copy after launching the pipeline, the reader can hang after the producer exits.
 
 ## How to make the dull parts fail
 
 For ordinary scripts, the [differential runner](https://github.com/Aneesh495/splice/blob/68426e729a81a07c41b36d3c1ef411c957cc0c8a/tools/differential.py) compares behavior with Dash and Bash in POSIX mode. The recorded run matched 100 cases. That’s a useful check on assumptions about shell behavior. It doesn’t tell you whether an interactive editor will redraw after a command or whether a busy shell will keep up with short-lived children. The [terminal test](https://github.com/Aneesh495/splice/blob/68426e729a81a07c41b36d3c1ef411c957cc0c8a/tests/pty_cases.py) drives a pseudo-terminal, checks for real command output and the next prompt, then checks that the command went into history.
 
-The [stress driver](https://github.com/Aneesh495/splice/blob/68426e729a81a07c41b36d3c1ef411c957cc0c8a/tools/stress.py) feeds one shell a long script of external `/usr/bin/true` commands. There’s very little to measure inside `true`; the point is what the shell has to do around it, over and over. The [historical acceptance record](https://github.com/Aneesh495/splice/blob/68426e729a81a07c41b36d3c1ef411c957cc0c8a/acceptance/ACCEPTANCE.json) records a separate 180,000-cycle campaign. The fast driver explicitly says it doesn’t observe persistent zombies. A successful run is workload evidence, not proof that every process interleaving is clean.
+The [stress driver](https://github.com/Aneesh495/splice/blob/68426e729a81a07c41b36d3c1ef411c957cc0c8a/tools/stress.py) feeds one shell a long script of external `/usr/bin/true` commands. There’s very little to measure inside `true`; the point is what the shell has to do around it, over and over. The [historical acceptance record](https://github.com/Aneesh495/splice/blob/68426e729a81a07c41b36d3c1ef411c957cc0c8a/acceptance/ACCEPTANCE.json) records a separate 180,000-cycle campaign. The fast driver explicitly says it doesn’t observe persistent zombies. The run counts completed cycles; it doesn’t check for unreaped children.
 
 One fresh 1,000-cycle run produced these fields in the stress driver’s JSON:
 
@@ -76,5 +74,3 @@ One fresh 1,000-cycle run produced these fields in the stress driver’s JSON:
   "persistent_zombie_observation": "not performed by fast driver"
 }
 ```
-
-The last field is a test limitation, not a passing result. The PTY check and the stress run cover different failures; neither substitutes for a check that actually observes unreaped children.

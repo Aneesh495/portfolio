@@ -2,8 +2,11 @@ const root = document.documentElement;
 const themeToggle = document.querySelector("[data-theme-toggle]");
 if (themeToggle) {
   const update = () => {
-    const next = root.classList.contains("dark") ? "Light" : "Dark";
-    themeToggle.textContent = next + " mode";
+    const dark = root.classList.contains("dark");
+    const label = dark ? "Light mode" : "Dark mode";
+    themeToggle.setAttribute("aria-label", label);
+    themeToggle.title = label;
+    themeToggle.querySelector("use").setAttribute("href", "/theme-icons.svg#" + (dark ? "sun" : "moon"));
   };
   document.addEventListener("portfolio:theme", update);
   themeToggle.addEventListener("click", () => {
