@@ -44,6 +44,8 @@ On Apple Silicon, run `make bench` to compare the kernels and `make test-all` to
 
     build/bin/capture --gif demoscene 150 cathode.gif 320 240
 
+![Frame 150 of Cathode’s demoscene rendered through its CRT pipeline at 480 × 360.](./demoscene.png)
+
 The next time you see a tiny bright shape leave a trail across a Cathode frame, you can follow it all the way back: a few triangles, some numbers on a simulated wire, then light from a frame you’re no longer looking at.
 
 [Explore Cathode on GitHub](https://github.com/Aneesh495/cathode)

@@ -40,7 +40,9 @@ h1 { font-size: clamp(3.25rem, 9vw, 6.5rem); letter-spacing: -.03em; margin: .5r
 .prose :not(pre) > code { background: var(--panel); padding: .08em .24em; border-radius: .22em; }
 .prose pre code { white-space: pre; }
 .prose blockquote { border-inline-start: 2px solid var(--line); margin-inline: 0; padding-inline-start: 1rem; color: var(--muted); }
-.prose img { max-width: 100%; height: auto; }
+.prose figure { margin: 1.8rem 0; }
+.prose img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: .3rem; }
+.prose figcaption { margin-top: .55rem; max-width: 34rem; color: var(--muted); font-size: .84em; }
 .table-wrap { overflow-x: auto; }
 .prose table { width: 100%; border-collapse: collapse; font-size: .9em; }
 .prose th, .prose td { text-align: start; padding: .45rem .6rem; border-bottom: 1px solid var(--line); }

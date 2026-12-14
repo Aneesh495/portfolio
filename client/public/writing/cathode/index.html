@@ -22,7 +22,7 @@
 <div class="eyebrow">Cathode / Graphics</div>
 <h1>A graphics engine for a terminal that thinks it’s a TV</h1>
 <p class="dek">Cathode draws triangles on the CPU, packs their color into a simulated television signal, then unpacks it again. The tricky part was deciding which part of that trip was worth writing in assembly.</p>
-<div class="meta"><span>Aneesh Krishna</span><span>4 min read</span><a href="https://github.com/Aneesh495/cathode">Source on GitHub ↗</a></div>
+<div class="meta"><span>Aneesh Krishna</span><span>5 min read</span><a href="https://github.com/Aneesh495/cathode">Source on GitHub ↗</a></div>
 </header>
 <div class="prose">
 <hr />
@@ -46,6 +46,10 @@
 <p>For the <code>solids</code> scene on Apple Silicon, the repository reports roughly <strong>172 ms</strong> per single-threaded 1440p frame: 21 ms drawing the scene, then 151 ms for the CRT pass. That is one scene at one resolution with the full effect on. Even a hypothetical renderer that drew the triangles instantly would leave almost 90% of the full-frame work on the table. At the smallest benchmark size, 96 × 72, drawing actually takes slightly longer than the CRT pass. The place to spend another afternoon depends on which frame you’re trying to finish.</p>
 <p>On Apple Silicon, run <code>make bench</code> to compare the kernels and <code>make test-all</code> to exercise the engine. The <a href="https://github.com/Aneesh495/cathode/blob/961b415ee7b477eb0d3a3541c53a4c7b9f226baa/docs/TESTING.md">tests</a> compare NEON against portable references and check deterministic outputs from scenes. To see the result instead, build the project and run:</p>
 <pre><code>build/bin/capture --gif demoscene 150 cathode.gif 320 240</code></pre>
+<figure>
+<img src="./demoscene.png" alt="Frame 150 of Cathode’s demoscene rendered through its CRT pipeline at 480 × 360." />
+<figcaption aria-hidden="true">Frame 150 of Cathode’s demoscene rendered through its CRT pipeline at 480 × 360.</figcaption>
+</figure>
 <p>The next time you see a tiny bright shape leave a trail across a Cathode frame, you can follow it all the way back: a few triangles, some numbers on a simulated wire, then light from a frame you’re no longer looking at.</p>
 <p><a href="https://github.com/Aneesh495/cathode">Explore Cathode on GitHub</a></p>
 </div>
