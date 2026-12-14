@@ -25,7 +25,10 @@
 <div class="meta"><span>Aneesh Krishna</span><span>5 min read</span><a href="https://github.com/Aneesh495/planck">Source on GitHub ↗</a></div>
 </header>
 <div class="prose">
-<p>This is a complete input to Planck’s assembler:</p>
+<p>The first four bytes of the file are the checkpoint:</p>
+<pre class="text"><code>63 d4 c3 01 13 00 00 00 13 00 00 00</code></pre>
+<p>That is actual <code>od -An -tx1</code> output from the three instructions below. Read the first four bytes as one word and the branch is there. The name <code>done</code> isn’t.</p>
+<p>This is the entire input:</p>
 <pre class="asm"><code>    bge t2, t3, done
     nop
 done:
@@ -40,7 +43,10 @@ done:
 <p>Two reads buy a small implementation. The first pass uses the same routes through the parser to count bytes that the second pass uses to emit them. There’s no need to save a second copy of the whole program as parsed instructions and no linker that can promise to sort it out later. The responsibility that comes with that choice is straightforward: the two passes have to agree on how much room every line takes.</p>
 <p>One place the size decision gets interesting is <code>li</code>, shorthand for putting a number in a register. A small literal fits in one instruction. A literal like <code>0x1800</code> takes two. The first loads <code>0x2000</code>; the second adds <code>-2048</code>. That looks like a strange route to <code>0x1800</code> until you notice that the add treats its twelve-bit operand as signed: the bottom twelve bits <code>0x800</code> mean minus 2048, not plus 2048. Starting from <code>0x1000</code> would land at <code>0x0800</code>. For a known literal, Planck makes the same size decision each time it reads the line. Put that literal between the branch and <code>done</code>, and the label moves by eight bytes, although the source only grew by one line.</p>
 <h2 id="eight-scattered-across-a-word">Eight, scattered across a word</h2>
-<p>The guest recognizes <code>t2</code> and <code>t3</code> only as register numbers 7 and 28. The <a href="https://github.com/Aneesh495/planck/blob/605cffaf52d67a5f29db4128f2aa821ac202c6d3/src/core/bits.asm#L224-L252">branch packer</a> puts those numbers and the branch selector into a 32-bit instruction. The offset gets the spaces that are left. It’s spread across four fields and doesn’t explicitly store bit zero, because a branch displacement is always even. In this example the only nonzero offset bit is bit 3. It lands at bit 10 of the instruction.</p>
+<p>The guest recognizes <code>t2</code> and <code>t3</code> only as register numbers 7 and 28. The <a href="https://github.com/Aneesh495/planck/blob/605cffaf52d67a5f29db4128f2aa821ac202c6d3/src/core/bits.asm#L224-L252">branch packer</a> puts those numbers and the branch selector into a 32-bit instruction. The offset gets the spaces that are left. This is the B-type layout, from the high end of the word to the low end:</p>
+<pre class="text"><code>word bits  31   30:25   24:20  19:15  14:12   11:8    7    6:0
+field      i12  i10:5    rs2    rs1   funct3  i4:1   i11  opcode</code></pre>
+<p>The <code>i</code> fields are pieces of the signed byte offset. Offset bit 0 is always zero, so it isn’t stored. For +8, only input bit 3 is set. It goes into word bit 10, in the <code>i4:1</code> field.</p>
 <p>The whole word is <code>0x01c3d463</code>. Planck writes the least significant byte first, hence <code>63 d4 c3 01</code>. The two <code>nop</code>s follow, each as <code>13 00 00 00</code>, the encoding for adding zero to <code>x0</code> and throwing the result away. Try it on x86-64 Linux with NASM and GNU <code>ld</code> installed. From the <a href="https://github.com/Aneesh495/planck">repository</a>:</p>
 <pre class="sh"><code>make
 cat &gt; /tmp/planck-branch.s &lt;&lt;&#39;ASM&#39;
@@ -50,13 +56,12 @@ done:
 nop
 ASM
 ./bin/planck asm -o /tmp/planck-branch.bin /tmp/planck-branch.s
-od -An -tx1 /tmp/planck-branch.bin
-# 63 d4 c3 01 13 00 00 00 13 00 00 00</code></pre>
+od -An -tx1 /tmp/planck-branch.bin</code></pre>
 <p>The program above is deliberately an encoding example, not a guest with an exit. For one you can run through the simulator, use <code>./bin/planck run programs/fib.s</code>.</p>
 <h2 id="a-bug-you-could-see-in-the-bytes">A bug you could see in the bytes</h2>
 <p>Planck’s <a href="https://github.com/Aneesh495/planck/blob/605cffaf52d67a5f29db4128f2aa821ac202c6d3/tests/test_asm.asm">assembler test</a> uses the same branch pattern, with extra instructions before it and loads and stores afterward. It checks the total image size and compares selected words with the output of the packers given known register numbers and offsets. That’s a focused check that the parser delivers the right inputs to its encoders. It isn’t an independent check of the packers themselves; the byte calculation above is a way to cross-check one of them by hand.</p>
 <p>This matters because the assembler has to keep two sets of registers straight. Guest <code>t2</code> is an operand in the program being assembled. Host <code>r8</code> is a register the assembler itself uses while it is running. Planck’s <a href="https://github.com/Aneesh495/planck/blob/605cffaf52d67a5f29db4128f2aa821ac202c6d3/docs/ASSEMBLER.md">assembler notes</a> document a bug where a lookup overwrote a host register still holding a guest operand. The branch parser now saves both guest register numbers in scratch memory before resolving the label. A source line can be perfectly valid, the label can be found, and the result can still encode a comparison between the wrong two numbers. A test that only checks that an output file exists misses all of that.</p>
-<p>The output is a flat image, not an ELF object for a separate linker. That boundary makes the simulator useful as a check: the bytes you inspect are the bytes the guest fetches. In the <a href="https://github.com/Aneesh495/planck/blob/605cffaf52d67a5f29db4128f2aa821ac202c6d3/src/ooo/pipeline.asm">timing path</a>, the same functional execution step still determines what the instruction does while the model accounts for things like instruction-cache latency and branch prediction. A predicted branch can affect simulated time. It can’t change what “at least” means. By the time any of that happens, the only record of <code>done</code> is the eight encoded in the branch.</p>
+<p>The output is a flat image, not an ELF object for a separate linker. That boundary makes the simulator useful as a check: the bytes you inspect are the bytes the guest fetches. In the <a href="https://github.com/Aneesh495/planck/blob/605cffaf52d67a5f29db4128f2aa821ac202c6d3/src/ooo/pipeline.asm">timing path</a>, the same functional execution step still determines what the instruction does while the model accounts for things like instruction-cache latency and branch prediction. If the bytes above differ on your build, check two things separately: the pass-one address recorded for <code>done</code>, and the value in the encoded <code>rs1</code> field. A misplaced label and a clobbered operand produce different wrong words.</p>
 </div>
 </article></main>
 <footer class="foot"><a href="/writing/">← All engineering essays</a></footer>

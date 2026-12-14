@@ -1,8 +1,27 @@
-# Where did the second line go?
+# Getting the prompt back
 
-Splice is a Unix shell built from scratch. The shortest way to see why it was worth building is to take one pipeline apart, then ask what happens when thousands of its children quit.
+A test of Splice’s job control: who can read from the terminal, what happens when a process stops, and how the shell gets the prompt back.
 
-Run these two pipelines in an empty directory. They differ only in the order of the redirections:
+The check here used a real pseudo-terminal on macOS. Watching from the test controller didn't show the handoff, so the check moved into the launched Python process. It printed both its process group and the terminal’s foreground group. The controller then sent `SIGSTOP` to that group. Here is what came back, with the line editor’s redraw escapes removed:
+
+```text
+FOREGROUND 87513 87513
+splice[145]$ jobs
+[1] Stopped pgid=87513
+splice[0]$ fg
+^CTraceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyboardInterrupt
+splice[130]$
+```
+
+Those are process-group numbers from one run. The matching pair on the first line means the job actually had the terminal. After the stop, `jobs` runs at the shell prompt while the process is still listed. After `fg`, the interrupt goes to Python. The initial stop came from the test controller, not a keyboard-generated Ctrl-Z. On this macOS run, the stop status was 145 and the interrupt status was 130.
+
+There are two ordering problems in the [implementation](https://github.com/Aneesh495/splice/blob/68426e729a81a07c41b36d3c1ef411c957cc0c8a/src/runtime/runtime.cpp#L766-L837). On the fork path, both parent and child attempt to establish the process group: scheduling doesn’t promise that either runs first. At the other end, the [foreground wait](https://github.com/Aneesh495/splice/blob/68426e729a81a07c41b36d3c1ef411c957cc0c8a/src/runtime/runtime.cpp#L526-L589) asks for stopped children as well as exited ones. Waiting only for exit would keep the prompt away from a user who just suspended a job. And `fg` [hands over the terminal before sending `SIGCONT`](https://github.com/Aneesh495/splice/blob/68426e729a81a07c41b36d3c1ef411c957cc0c8a/src/runtime/runtime.cpp#L495-L509), so a program can resume and try to read from the right terminal group.
+
+## The same problem, before a process starts
+
+The same shell has a smaller handoff before a process even starts: it decides where output will go. Try these two pipelines in an empty directory. They differ only in the order of the redirections:
 
 ```sh
 label="north wing"
@@ -17,7 +36,7 @@ The first pipeline counts zero lines. The file contains `north wing` and `note`.
 
 Here’s the move that makes this work: `2>&1` makes error output a copy of **where regular output goes right now**. A pipeline initially connects the first program’s regular output to the next program. In the first command, `>run.log` replaces that connection before the copy, so both outputs go to the file. In the second, the copy happens first. Error output keeps its connection to the pipe even after regular output moves to the file. `wc` counts the note.
 
-This is the kind of tiny promise that makes writing a shell interesting. The answer depends on remembering what happened a few characters earlier. It also depends on remembering the right things at every step after that.
+The key is when the duplicate happens. A later redirection changes descriptor 1, not every descriptor that once pointed where it pointed.
 
 ## Remember the quotes long enough
 
@@ -37,6 +56,8 @@ Try `/bin/sleep 1 | /usr/bin/true`. The program on the right can finish well bef
 
 Splice [stores a status for each stage](https://github.com/Aneesh495/splice/blob/68426e729a81a07c41b36d3c1ef411c957cc0c8a/src/runtime/runtime.cpp#L526-L589), then decides the pipeline’s result when all its stages have finished. The same runtime handles status notifications for background jobs. For interactive foreground jobs, there’s also a terminal to hand off and take back: the [launcher](https://github.com/Aneesh495/splice/blob/68426e729a81a07c41b36d3c1ef411c957cc0c8a/src/runtime/runtime.cpp#L698-L837) tracks processes as one group, and the foreground wait returns control of the terminal to the shell.
 
+
+
 File handles have their own version of this problem. A reader only sees the end of a pipe after the last copy of its writing end is closed. If the parent keeps an unnecessary copy, a downstream program can wait for more input even after the producer finishes. Closing what the shell no longer owns is part of delivering the correct answer, not cleanup to do afterward.
 
 ## How to make the dull parts fail
@@ -45,6 +66,17 @@ For ordinary scripts, the [differential runner](https://github.com/Aneesh495/spl
 
 The [stress driver](https://github.com/Aneesh495/splice/blob/68426e729a81a07c41b36d3c1ef411c957cc0c8a/tools/stress.py) feeds one shell a long script of external `/usr/bin/true` commands. There’s very little to measure inside `true`; the point is what the shell has to do around it, over and over. The [historical acceptance record](https://github.com/Aneesh495/splice/blob/68426e729a81a07c41b36d3c1ef411c957cc0c8a/acceptance/ACCEPTANCE.json) records a separate 180,000-cycle campaign. The fast driver explicitly says it doesn’t observe persistent zombies. A successful run is workload evidence, not proof that every process interleaving is clean.
 
-The test I keep coming back to is the first one: two commands that differ only in the order of two redirections. You can explain the result with a pencil. The shell still has to get it right with real files, real pipes, and real processes.
+One fresh 1,000-cycle run produced these fields in the stress driver’s JSON:
+
+```json
+{
+  "requested_cycles": 1000,
+  "completed_cycles": 1000,
+  "status": 0,
+  "persistent_zombie_observation": "not performed by fast driver"
+}
+```
+
+The last field is a test limitation, not a passing result. The PTY check and the stress run cover different failures; neither substitutes for a check that actually observes unreaped children.
 
 [Explore Splice on GitHub](https://github.com/Aneesh495/splice)
