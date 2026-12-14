@@ -11,11 +11,7 @@ export default function Hero() {
   return (
     <section id="home" className="relative pt-24 pb-10 md:pt-28 md:pb-12">
       <Container>
-        <p className="font-mono text-[11px] tracking-[0.22em] text-muted-foreground uppercase">
-          {PROFILE.location}
-        </p>
-
-        <h1 className="mt-5 font-display text-[2.75rem] leading-[0.95] tracking-tight text-foreground sm:text-6xl md:text-7xl">
+        <h1 className="font-display text-[2.75rem] leading-[0.95] tracking-tight text-foreground sm:text-6xl md:text-7xl">
           {PROFILE.name}
         </h1>
 
