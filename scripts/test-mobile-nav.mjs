@@ -35,6 +35,25 @@ try {
   await page.goto(origin);
   const notes = page.getByRole('link', { name: 'Engineering notes' });
   assert.equal(await notes.getAttribute('href'), '/writing/');
+  const hero = page.locator('#home');
+  const shortcuts = hero.getByRole('navigation', { name: 'Portfolio links' });
+  assert.equal(await hero.getByText('CS at Purdue', { exact: true }).count(), 1);
+  assert.doesNotMatch(await hero.innerText(), /Incoming @ Optiver|Previously Amazon/);
+  assert.deepEqual(await shortcuts.getByRole('link').allTextContents(), ['GitHub', 'Email', 'Portfolio', 'LinkedIn']);
+  assert.match(await shortcuts.getByRole('link', { name: 'Email' }).getAttribute('href'), /^mailto:/);
+  assert.equal(await shortcuts.getByRole('link', { name: 'GitHub' }).getAttribute('target'), '_blank');
+  for (const width of [320, 390, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    const linkRow = await shortcuts.boundingBox();
+    const notesRow = await notes.boundingBox();
+    assert.ok(linkRow && notesRow && linkRow.y + linkRow.height < notesRow.y, 'Links must sit above Engineering notes');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await shortcuts.getByRole('link', { name: 'Portfolio' }).press('Enter');
+  await page.waitForURL('**/#projects');
+  await page.goto(origin);
+
   const projectsSection = page.locator('#projects');
   assert.deepEqual(await projectsSection.getByRole('heading', { level: 3 }).allTextContents(),
     ['Stratum OS', 'Cinder', 'Cathode', 'Planck', 'Splice', 'Caissa']);

@@ -3,8 +3,9 @@ import { PROFILE } from "@/lib/content";
 
 const LINKS = [
   { href: PROFILE.github, label: "GitHub" },
-  { href: PROFILE.linkedin, label: "LinkedIn" },
   { href: `mailto:${PROFILE.email}`, label: "Email" },
+  { href: "#projects", label: "Portfolio" },
+  { href: PROFILE.linkedin, label: "LinkedIn" },
 ];
 
 export default function Hero() {
@@ -15,9 +16,22 @@ export default function Hero() {
           {PROFILE.name}
         </h1>
 
-        <p className="mt-6 text-[17px] leading-relaxed text-muted-foreground md:text-lg">
-          Incoming @ Optiver. CS at Purdue. Previously Amazon and Caterpillar.
-        </p>
+        <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-1.5 text-sm">
+          <p className="shrink-0 text-muted-foreground">CS at Purdue</p>
+          <nav aria-label="Portfolio links" className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+            {LINKS.map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                target={link.href.startsWith("https://") ? "_blank" : undefined}
+                rel={link.href.startsWith("https://") ? "noopener noreferrer" : undefined}
+                className="rounded-sm py-1 text-foreground transition-opacity hover:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+        </div>
 
         <a
           href="/writing/"
@@ -31,24 +45,6 @@ export default function Hero() {
           </span>
           <span aria-hidden="true" className="pr-1 text-xl text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground">↗</span>
         </a>
-
-        <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[13px]">
-          {LINKS.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              target={link.href.startsWith("http") ? "_blank" : undefined}
-              rel={
-                link.href.startsWith("http")
-                  ? "noopener noreferrer"
-                  : undefined
-              }
-              className="text-foreground transition-opacity hover:opacity-60"
-            >
-              {link.label}
-            </a>
-          ))}
-        </div>
       </Container>
     </section>
   );
