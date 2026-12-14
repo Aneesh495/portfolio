@@ -40,7 +40,7 @@ def shell(title, description, path, content, article=False):
 <body>
 <a href="#main" class="skip">Skip to content</a>
 <div class="wrap">
-<nav class="site-nav" aria-label="Primary"><a href="/">← Aneesh Krishna</a><div class="nav-tools">{index_link}<button type="button" data-theme-toggle hidden></button></div></nav>
+<nav class="site-nav" aria-label="Primary"><a href="/">← Aneesh Krishna</a><div class="nav-tools">{index_link}<button type="button" data-theme-toggle hidden><svg width="16" height="16" aria-hidden="true"><use href="/theme-icons.svg#sun"></use></svg></button></div></nav>
 {content}
 </div>
 </body>

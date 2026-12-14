@@ -161,6 +161,6 @@ export const PROJECTS = [
     href: "https://github.com/Aneesh495/caissa",
     hrefLabel: "GitHub",
     essay: "/writing/caissa/",
-    artifact: { caption: "Optional neural evaluator vs. the classical baseline over 4,000 games", sample: "1,274 wins · 746 draws · 1,980 losses" },
+    artifact: { caption: "Neural blend vs. classical, 4,000 games, −61.97 relative Elo", sample: "1,274 wins · 746 draws · 1,980 losses" },
   },
 ];
