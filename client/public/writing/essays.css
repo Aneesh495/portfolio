@@ -44,11 +44,12 @@ button:focus-visible, a:focus-visible { outline: 2px solid hsl(var(--link)); out
 h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.02; text-wrap: balance; }
 h1 { font-size: clamp(3.25rem, 9vw, 6.5rem); letter-spacing: -.03em; margin: .5rem 0 1rem; }
 .dek { font-size: clamp(1.08rem, 2.5vw, 1.25rem); line-height: 1.55; max-width: 39rem; text-wrap: balance; color: hsl(var(--muted-foreground)); margin: 0 0 1.35rem; }
-.meta { display: flex; gap: .65rem 1.1rem; flex-wrap: wrap; }
+.meta { font-size: .8125rem; display: flex; gap: .65rem 1.1rem; flex-wrap: wrap; }
 .prose {
   font: 400 clamp(1.125rem, 2.15vw, 1.25rem)/1.65 Newsreader, Georgia, serif;
   overflow-wrap: anywhere;
 }
+article .mast h1 { line-height: 1.09; }
 .prose table, .prose figcaption { font-family: var(--sans); }
 .prose h2 { margin: 2.15em 0 calc(.45em + 5px); font-size: clamp(2rem, 5vw, 3.1rem); }
 .prose h3 { margin: 1.8em 0 .5em; font-size: 1.7rem; }
@@ -57,6 +58,14 @@ h1 { font-size: clamp(3.25rem, 9vw, 6.5rem); letter-spacing: -.03em; margin: .5r
 .prose pre { padding: 1rem; overflow-x: auto; color: hsl(var(--foreground)); background: hsl(var(--secondary)); border: 1px solid hsl(var(--border)); border-radius: .35rem; }
 .prose code { font: .85em/1.65 var(--mono); }
 .prose :not(pre) > code { background: hsl(var(--secondary)); padding: .08em .24em; border-radius: .22em; }
+/* Move short commands as a unit, but allow an overwide token to wrap on narrow screens. */
+.prose :is(p, li) code:not(pre code) {
+  display: inline-block;
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  vertical-align: baseline;
+}
 .prose pre code { white-space: pre; }
 .code-frame {
   position: relative;
@@ -83,7 +92,7 @@ h1 { font-size: clamp(3.25rem, 9vw, 6.5rem); letter-spacing: -.03em; margin: .5r
 }
 .copy-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (hover: hover) and (pointer: fine) {
-  .code-frame:not(:hover):not(:focus-within) .copy-code { opacity: 0; }
+  .code-frame:not(:hover):not(:focus-within) .copy-code { opacity: .72; }
 }
 .prose blockquote { border-inline-start: 2px solid hsl(var(--border)); margin-inline: 0; padding-inline-start: 1rem; color: hsl(var(--muted-foreground)); }
 .prose figure { margin: 1.8rem 0; text-align: center; }
@@ -104,6 +113,7 @@ h1 { font-size: clamp(3.25rem, 9vw, 6.5rem); letter-spacing: -.03em; margin: .5r
 .essay-neighbors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
 .essay-neighbors a { display: grid; gap: .28rem; }
 .essay-neighbors a[rel="next"] { grid-column: 2; text-align: right; }
+.essay-home { display: inline-block; margin-top: 1.55rem; }
 .neighbor-label { color: hsl(var(--muted-foreground)); font-size: .67rem; text-transform: uppercase; letter-spacing: .09em; }
 .skip { position: absolute; transform: translateY(-200%); padding: .4rem .7rem; background: hsl(var(--background)); }
 .skip:focus { transform: none; inset: .25rem auto auto .25rem; z-index: 1; }
