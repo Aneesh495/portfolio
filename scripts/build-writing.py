@@ -30,7 +30,11 @@ def shell(title, description, path, content, article=False):
 <link rel="canonical" href="{h(url)}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <script src="/theme.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="/writing/essays.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Instrument+Serif:ital@0;1&amp;family=Inter:wght@400;500;600&amp;display=swap">
+<script src="/writing-prefetch.js" defer></script>
 <script src="/writing/controls.js" defer></script>
 <meta property="og:type" content="{og_type}">
 <meta property="og:title" content="{h(title)}">
@@ -84,6 +88,7 @@ def build():
             check=True,
         ).stdout
         rendered = rendered.replace("<table>", '<div class="table-wrap" tabindex="0" role="region" aria-label="Table"><table>').replace("</table>", "</table></div>")
+        rendered = rendered.replace("<img ", '<img loading="lazy" decoding="async" ')
         rendered = re.sub(r'<a href="([^"]+)"', external_link, rendered)
         path = f"/writing/{slug}/"
         prev = neighbor(essays, index - 2, "Previous", "←") if index > 1 else ""
