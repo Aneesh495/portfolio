@@ -1,4 +1,4 @@
-# What does it take for an operating system to say “saved”?
+# The work behind “saved”
 
 *Inside Stratum, from the last call to the firmware to the first record that survives a reboot.*
 
