@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A graphics engine for a terminal that thinks it’s a TV | Aneesh Krishna</title>
-<meta name="description" content="Cathode draws triangles on the CPU, packs their color into a simulated television signal, then unpacks it again. The tricky part was deciding which part of that trip was worth writing in assembly.">
+<meta name="description" content="A CPU renderer, a simulated TV signal, and where ARM assembly pays off.">
 <link rel="canonical" href="https://aneeshkrishna.dev/writing/cathode/">
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <script src="/theme.js"></script>
@@ -16,7 +16,7 @@
 <script src="/writing/controls.js" defer></script>
 <meta property="og:type" content="article">
 <meta property="og:title" content="A graphics engine for a terminal that thinks it’s a TV">
-<meta property="og:description" content="Cathode draws triangles on the CPU, packs their color into a simulated television signal, then unpacks it again. The tricky part was deciding which part of that trip was worth writing in assembly.">
+<meta property="og:description" content="A CPU renderer, a simulated TV signal, and where ARM assembly pays off.">
 <meta property="og:url" content="https://aneeshkrishna.dev/writing/cathode/">
 </head>
 <body>
@@ -27,7 +27,7 @@
 <header class="mast">
 <div class="eyebrow">Cathode / Graphics</div>
 <h1>A graphics engine for a terminal that thinks it’s a TV</h1>
-<p class="dek">Cathode draws triangles on the CPU, packs their color into a simulated television signal, then unpacks it again. The tricky part was deciding which part of that trip was worth writing in assembly.</p>
+<p class="dek">A CPU renderer, a simulated TV signal, and where ARM assembly pays off.</p>
 <div class="meta"><a href="https://github.com/Aneesh495/cathode" target="_blank" rel="noopener noreferrer">Source on GitHub ↗</a></div>
 </header>
 <div class="prose">
@@ -55,7 +55,7 @@ dsp_rgb2yiq  NEON   3429.0 Mops/s | C   3352.5 Mops/s | 1.02x</code></pre>
 <h2 id="where-the-frame-time-goes">Where the frame time goes</h2>
 <p>For the <code>solids</code> scene on Apple Silicon, the repository reports roughly <strong>172 ms</strong> per single-threaded 1440p frame: 21 ms drawing the scene, then 151 ms for the CRT pass. That is one scene at one resolution with the full effect on. Even a hypothetical renderer that drew the triangles instantly would leave almost 90% of the full-frame work on the table. At the smallest benchmark size, 96 × 72, drawing actually takes slightly longer than the CRT pass.</p>
 <p>On Apple Silicon, run <code>make bench</code> to compare the kernels and <code>make test-all</code> to exercise the engine. The <a href="https://github.com/Aneesh495/cathode/blob/961b415ee7b477eb0d3a3541c53a4c7b9f226baa/docs/TESTING.md" target="_blank" rel="noopener noreferrer">tests</a> compare NEON against portable references and check deterministic outputs from scenes. To see the result instead, build the project and run:</p>
-<pre><code>build/bin/capture --gif demoscene 150 cathode.gif 320 240</code></pre>
+<pre><code>build/bin/capture --gif demoscene 150 cathode.gif 480 360</code></pre>
 <figure>
 <img loading="lazy" decoding="async" src="./demoscene.png" alt="Demoscene frame 150 after the CRT pass (480 × 360)." />
 <figcaption aria-hidden="true">Demoscene frame 150 after the CRT pass (480 × 360).</figcaption>

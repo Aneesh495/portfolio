@@ -180,6 +180,16 @@ try {
     await overflowCue.filter({ hasText: "← Scroll back" }).waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
   }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(origin + "/writing/");
+  for (const slug of ["cinder", "cathode"]) {
+    const lines = await page.locator(`.essay-list a[href="/writing/${slug}/"] .summary`).evaluate(summary =>
+      Math.round(summary.getBoundingClientRect().height / parseFloat(getComputedStyle(summary).lineHeight)));
+    assert.equal(lines, 1, slug + " blurb should fit on the desktop index");
+  }
+  await page.goto(origin + "/writing/cathode/");
+  assert.ok((await page.locator(".prose pre").allTextContents()).some(sample => sample.includes("cathode.gif 480 360")));
+  assert.match(await page.locator("figcaption").innerText(), /480 × 360/);
   console.log("Verified shared theme, clipboard, neighboring essays, link behavior, homepage grid and project artifact.");
 
 } finally {

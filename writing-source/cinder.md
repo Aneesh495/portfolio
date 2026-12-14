@@ -1,6 +1,6 @@
 # The function call a compiler can’t finish
 
-Follow 42 through a compiler that writes its own machine code, then see what it leaves for the linker.
+Follow a function call from C source to the field the linker fills.
 
 The call instruction Cinder wrote was five bytes:
 
