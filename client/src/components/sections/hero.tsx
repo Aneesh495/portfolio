@@ -2,6 +2,7 @@ import { Container } from "@/components/layout/page-shell";
 import { PROFILE } from "@/lib/content";
 
 const LINKS = [
+  { href: "/writing/", label: "Engineering notes" },
   { href: PROFILE.github, label: "GitHub" },
   { href: PROFILE.linkedin, label: "LinkedIn" },
   { href: `mailto:${PROFILE.email}`, label: "Email" },

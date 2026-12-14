@@ -39,7 +39,14 @@ export default function Projects() {
                   </div>
                 </button>
 
-                <div className="flex shrink-0 items-center gap-3 pt-1">
+                <div className="flex shrink-0 items-center gap-2 pt-1 sm:gap-3">
+                  <a
+                    href={project.essay}
+                    aria-label={`Read about ${project.title}`}
+                    className="text-[13px] text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground"
+                  >
+                    Essay
+                  </a>
                   {project.href && (
                     <a
                       href={project.href}
