@@ -47,7 +47,7 @@ export const EXPERIENCES = [
   {
     id: "mercor",
     company: "Mercor",
-    role: "AI Engineer",
+    role: "AI Evaluation",
     period: "2025",
     location: "AI / Alignment",
     summary: "Preference learning and code-model evaluation",
@@ -60,7 +60,7 @@ export const EXPERIENCES = [
   {
     id: "stealth",
     company: "Stealth Startup",
-    role: "Founding Engineer",
+    role: "Multiplayer Engineering",
     period: "2024",
     location: "Startup",
     summary: "Multiplayer synchronization and engine internals",
@@ -86,6 +86,7 @@ export const PROJECTS = [
     href: "https://github.com/Aneesh495/stratum",
     hrefLabel: "GitHub",
     essay: "/writing/stratum/",
+    artifact: { caption: "From a Stratum QEMU smoke test", sample: "[PASS] WAL replay, checksum rejection,\nand preservation of corrupt volumes" },
   },
   {
     title: "Cinder",
@@ -100,6 +101,7 @@ export const PROJECTS = [
     href: "https://github.com/Aneesh495/cinder",
     hrefLabel: "GitHub",
     essay: "/writing/cinder/",
+    artifact: { caption: "The call and its relocation in Cinder’s ELF object", sample: "ca: e8 00 00 00 00\nR_X86_64_PLT32  add_one - 4" },
   },
   {
     title: "Cathode",
@@ -114,6 +116,7 @@ export const PROJECTS = [
     href: "https://github.com/Aneesh495/cathode",
     hrefLabel: "GitHub",
     essay: "/writing/cathode/",
+    artifact: { caption: "Demoscene frame 150 after Cathode’s CRT pass", image: "/writing/cathode/demoscene.png", alt: "Cathode demoscene with colored scanlines after the CRT pass" },
   },
   {
     title: "Planck",
@@ -128,6 +131,7 @@ export const PROJECTS = [
     href: "https://github.com/Aneesh495/planck",
     hrefLabel: "GitHub",
     essay: "/writing/planck/",
+    artifact: { caption: "The 12 bytes Planck emits for a branch and two no-ops", sample: "63 d4 c3 01 13 00 00 00 13 00 00 00" },
   },
   {
     title: "Splice",
@@ -142,6 +146,7 @@ export const PROJECTS = [
     href: "https://github.com/Aneesh495/splice",
     hrefLabel: "GitHub",
     essay: "/writing/splice/",
+    artifact: { caption: "A stopped foreground job in Splice’s terminal test", sample: "[1] Stopped pgid=87513\nsplice[0]$ fg" },
   },
   {
     title: "Caissa",
@@ -156,5 +161,6 @@ export const PROJECTS = [
     href: "https://github.com/Aneesh495/caissa",
     hrefLabel: "GitHub",
     essay: "/writing/caissa/",
+    artifact: { caption: "Optional neural evaluator vs. the classical baseline over 4,000 games", sample: "1,274 wins · 746 draws · 1,980 losses" },
   },
 ];

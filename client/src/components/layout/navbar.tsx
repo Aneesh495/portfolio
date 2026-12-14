@@ -6,7 +6,8 @@ import { cn } from "@/lib/utils";
 
 const NAV = [
   { id: "experience", href: "#experience", label: "Experience" },
-  { id: "projects", href: "#projects", label: "Projects" },
+  { id: "projects", href: "#projects", label: "Selected work" },
+  { id: "writing", href: "/writing/", label: "Writing" },
   { id: "contact", href: "#contact", label: "Contact" },
 ] as const;
 
@@ -79,7 +80,7 @@ export default function Navbar({ activeId }: { activeId?: string }) {
         <button
           type="button"
           onClick={() => setTheme(isDark ? "light" : "dark")}
-          className="text-muted-foreground transition-colors hover:text-foreground"
+          className="grid size-9 place-items-center text-muted-foreground transition-colors hover:text-foreground"
           aria-label="Toggle theme"
         >
           {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
@@ -93,6 +94,7 @@ export default function Navbar({ activeId }: { activeId?: string }) {
               <a
                 key={item.href}
                 href={item.href}
+                aria-current={activeId === item.id ? "location" : undefined}
                 className={cn(
                   "text-sm transition-colors",
                   activeId === item.id
