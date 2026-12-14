@@ -21,6 +21,16 @@ const initialState: ThemeProviderState = {
 export const ThemeProviderContext =
   createContext<ThemeProviderState>(initialState);
 
+function readTheme(key: string, fallback: Theme): Theme {
+  try {
+    const saved = localStorage.getItem(key);
+    if (saved === "dark" || saved === "light" || saved === "system") return saved;
+  } catch {
+    // The current page still works when storage is blocked.
+  }
+  return fallback;
+}
+
 export function ThemeProvider({
   children,
   defaultTheme = "system",
@@ -28,8 +38,21 @@ export function ThemeProvider({
   ...props
 }: ThemeProviderProps) {
   const [theme, setTheme] = useState<Theme>(
-    () => (localStorage.getItem(storageKey) as Theme) || defaultTheme
+    () => readTheme(storageKey, defaultTheme)
   );
+
+  useEffect(() => {
+    const sync = () => setTheme(readTheme(storageKey, defaultTheme));
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === storageKey || event.key === null) sync();
+    };
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("pageshow", sync);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("pageshow", sync);
+    };
+  }, [storageKey, defaultTheme]);
 
   useEffect(() => {
     const root = window.document.documentElement;
@@ -37,12 +60,14 @@ export function ThemeProvider({
     // Add a transition class for smooth fade
     root.classList.add("theme-fade-transition");
     if (theme === "system") {
-      const systemTheme = window.matchMedia("(prefers-color-scheme: dark)")
-        .matches
-        ? "dark"
-        : "light";
-      root.classList.add(systemTheme);
-      return;
+      const media = window.matchMedia("(prefers-color-scheme: dark)");
+      const sync = () => {
+        root.classList.toggle("dark", media.matches);
+        root.classList.toggle("light", !media.matches);
+      };
+      sync();
+      media.addEventListener("change", sync);
+      return () => media.removeEventListener("change", sync);
     }
     root.classList.add(theme);
   }, [theme]);
@@ -50,7 +75,7 @@ export function ThemeProvider({
   const value = {
     theme,
     setTheme: (newTheme: Theme) => {
-      localStorage.setItem(storageKey, newTheme);
+      try { localStorage.setItem(storageKey, newTheme); } catch { /* in-memory fallback */ }
       setTheme(newTheme);
     },
   };

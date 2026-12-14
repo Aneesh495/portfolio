@@ -13,13 +13,13 @@ export default function Projects() {
   const { isOpen, toggle } = useExpandedSet();
 
   return (
-    <PageSection id="projects" index="02" title="Selected work">
+    <PageSection id="projects" index="02" title="Selected work" className="pb-6 md:pb-8">
       <div className="divide-y divide-border border-y border-border">
         {PROJECTS.map((project, i) => {
           const open = isOpen(project.title);
           return (
             <article key={project.title}>
-              <div className="flex items-start justify-between gap-4 py-4 md:py-5">
+              <div className="flex items-center justify-between gap-3 py-4 md:py-5">
                 <button
                   type="button"
                   onClick={() => toggle(project.title)}
@@ -39,11 +39,11 @@ export default function Projects() {
                   </div>
                 </button>
 
-                <div className="flex shrink-0 items-center gap-2 pt-1 sm:gap-3">
+                <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
                   <a
                     href={project.essay}
                     aria-label={`Read about ${project.title}`}
-                    className="text-[13px] text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground"
+                    className="text-[13px] text-muted-foreground transition-colors hover:text-foreground"
                   >
                     Essay
                   </a>
@@ -61,7 +61,7 @@ export default function Projects() {
                   <button
                     type="button"
                     onClick={() => toggle(project.title)}
-                    className="group p-0.5"
+                    className="group ml-1 grid size-9 place-items-center rounded transition-colors hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring sm:ml-2"
                     aria-label={
                       open
                         ? `Collapse ${project.title}`
@@ -86,6 +86,21 @@ export default function Projects() {
                     bullets={project.bullets}
                     className="mt-3 max-w-2xl space-y-2 text-[14px]"
                   />
+                  <figure className="mt-4 max-w-md">
+                    {"image" in project.artifact && project.artifact.image ? (
+                      <img
+                        src={project.artifact.image}
+                        alt={project.artifact.alt}
+                        width={480}
+                        height={360}
+                        loading="lazy"
+                        className="h-auto w-full max-w-xs rounded border border-border"
+                      />
+                    ) : (
+                      <pre className="overflow-x-auto rounded border border-border bg-muted/40 p-3 font-mono text-[11px] text-foreground"><code>{project.artifact.sample}</code></pre>
+                    )}
+                    <figcaption className="mt-1.5 text-[12px] text-muted-foreground">{project.artifact.caption}</figcaption>
+                  </figure>
                   <TechList technologies={project.technologies} className="mt-4" />
                 </div>
               </ExpandablePanel>
