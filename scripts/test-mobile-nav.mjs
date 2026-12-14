@@ -134,6 +134,16 @@ try {
   await page.setViewportSize({ width: 1440, height: 900 });
   const heroBounds = await notes.boundingBox();
   const rowsBounds = await page.locator("#projects .divide-y").boundingBox();
+  const themeButton = page.getByRole("button", { name: "Toggle theme" });
+  const themeIcon = await themeButton.locator("svg").boundingBox();
+  const themeHit = await themeButton.boundingBox();
+  const expIcon = await page.locator('#experience article button [aria-hidden="true"]').first().boundingBox();
+  const heroArrow = await notes.locator('[aria-hidden="true"]').boundingBox();
+  assert.ok(themeIcon && themeHit && expIcon && heroArrow);
+  const right = ({ x, width }) => x + width;
+  assert.ok(Math.abs(right(themeIcon) - right(expIcon)) <= 2);
+  assert.ok(Math.abs(right(themeIcon) - (right(heroArrow) - 4)) <= 2);
+  assert.ok(themeHit.width >= 36 && themeHit.height >= 36);
   assert.ok(heroBounds && rowsBounds && Math.abs(heroBounds.x - rowsBounds.x) < 1 &&
     Math.abs(heroBounds.width - rowsBounds.width) < 1 && heroBounds.width < 840);
   const cathode = projectsSection.locator("article").filter({ has: page.getByRole("heading", { name: "Cathode", exact: true }) });
