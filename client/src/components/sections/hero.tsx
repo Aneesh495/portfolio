@@ -19,15 +19,14 @@ export default function Hero() {
           {PROFILE.name}
         </h1>
 
-        <p className="mt-6 max-w-3xl text-[17px] leading-relaxed text-muted-foreground md:text-lg">
-          Incoming @ Optiver. CS at Purdue. Previously Amazon, Mercor,
-          and Caterpillar.
+        <p className="mt-6 text-[17px] leading-relaxed text-muted-foreground md:text-lg">
+          Incoming @ Optiver. CS at Purdue. Previously Amazon and Caterpillar.
         </p>
 
         <a
           href="/writing/"
           aria-label="Engineering notes"
-          className="group mt-8 flex max-w-xl items-center justify-between gap-4 border-y border-border py-3.5 transition-colors hover:border-foreground/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+          className="group mt-8 flex items-center justify-between gap-4 border-y border-border py-3.5 transition-colors hover:border-foreground/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
         >
           <span>
             <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Writing / 01–06</span>
@@ -48,7 +47,7 @@ export default function Hero() {
                   ? "noopener noreferrer"
                   : undefined
               }
-              className="text-foreground underline decoration-border underline-offset-[6px] transition-opacity hover:opacity-60"
+              className="text-foreground transition-opacity hover:opacity-60"
             >
               {link.label}
             </a>

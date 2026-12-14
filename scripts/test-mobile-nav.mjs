@@ -60,6 +60,77 @@ try {
       'https://github.com/Aneesh495/' + slug);
   }
   await standalone.close();
+  // The theme must travel with same-tab navigation in both directions.
+  await page.getByRole("button", { name: "Light mode", exact: true }).click();
+  assert.equal(await page.evaluate(() => document.documentElement.classList.contains("light")), true);
+  await page.reload();
+  await page.getByRole("button", { name: "Dark mode", exact: true }).waitFor();
+  assert.equal(await page.getByRole("link", { name: "All essays", exact: true }).count(), 0);
+  assert.ok((await page.locator(".essay-list .eyebrow").first().innerText()).includes("·"));
+  const titles = await page.locator(".essay-list .row-title").allTextContents();
+  const slugs = ["stratum", "cinder", "cathode", "planck", "splice", "caissa"];
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin });
+  const auditLinks = async () => {
+    const problems = await page.locator("a[href]").evaluateAll(links => links.flatMap(a => {
+      const url = new URL(a.href);
+      const offsite = /^https?:$/.test(url.protocol) && url.origin !== location.origin;
+      const underline = getComputedStyle(a).textDecorationLine.includes("underline");
+      const badTarget = offsite && (a.target !== "_blank" || !a.rel.split(" ").includes("noopener"));
+      return underline || badTarget ? [a.href] : [];
+    }));
+    assert.deepEqual(problems, []);
+  };
+
+  await page.locator(".essay-list a").nth(2).click();
+  await page.getByRole("button", { name: "Dark mode", exact: true }).waitFor();
+  await page.getByRole("button", { name: "Dark mode", exact: true }).press("Enter");
+  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme), "dark");
+  const neighboring = page.getByRole("navigation", { name: "Adjacent essays" });
+  assert.equal(await neighboring.locator("[rel=prev]").getAttribute("href"), "/writing/cinder/");
+  await neighboring.locator("[rel=next]").click();
+  await page.waitForURL("**/writing/planck/");
+  await page.getByRole("button", { name: "Light mode", exact: true }).waitFor();
+  const snippet = await page.locator(".prose pre code").first().textContent();
+  await page.getByRole("button", { name: "Copy code", exact: true }).first().press("Enter");
+  await page.getByText("Code copied.", { exact: true }).waitFor();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), snippet);
+
+  for (let i = 0; i < slugs.length; i++) {
+    await page.goto(origin + "/writing/" + slugs[i] + "/");
+    assert.equal(await page.locator("h1").textContent(), titles[i]);
+    assert.equal(await page.locator(".meta").innerText(), "Source on GitHub ↗");
+    assert.equal(await page.locator(".essay-neighbors [rel=prev]").count(), i > 0 ? 1 : 0);
+    assert.equal(await page.locator(".essay-neighbors [rel=next]").count(), i < slugs.length - 1 ? 1 : 0);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    await auditLinks();
+  }
+
+  await page.getByRole("link", { name: /Aneesh Krishna/ }).click();
+  await page.getByRole("button", { name: "Toggle theme" }).waitFor();
+  assert.equal(await page.evaluate(() => document.documentElement.classList.contains("dark")), true);
+  await auditLinks();
+  await page.getByRole("button", { name: "Toggle theme" }).press("Enter");
+  await page.waitForFunction(() => document.documentElement.classList.contains("light"));
+  await notes.click();
+  await page.getByRole("button", { name: "Dark mode", exact: true }).waitFor();
+  await page.goBack();
+  await notes.waitFor();
+  assert.equal(await page.evaluate(() => document.documentElement.classList.contains("light")), true);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const heroBounds = await notes.boundingBox();
+  const rowsBounds = await page.locator("#projects .divide-y").boundingBox();
+  assert.ok(heroBounds && rowsBounds && Math.abs(heroBounds.x - rowsBounds.x) < 1 &&
+    Math.abs(heroBounds.width - rowsBounds.width) < 1 && heroBounds.width < 840);
+  const cathode = projectsSection.locator("article").filter({ has: page.getByRole("heading", { name: "Cathode", exact: true }) });
+  const frame = cathode.locator("img");
+  assert.equal(await frame.count(), 0);
+  await cathode.getByRole("button", { name: "Expand Cathode" }).click();
+  await frame.waitFor();
+  await frame.scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => document.querySelector("#projects img")?.naturalWidth === 480);
+  assert.equal(await page.locator("#projects img").evaluate(img => img.naturalHeight), 360);
+  console.log("Verified shared theme, clipboard, neighboring essays, link behavior, homepage grid and project artifact.");
+
 } finally {
   await browser?.close();
   await new Promise(resolve => server.httpServer.close(resolve));

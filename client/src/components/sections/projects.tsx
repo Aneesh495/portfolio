@@ -43,7 +43,7 @@ export default function Projects() {
                   <a
                     href={project.essay}
                     aria-label={`Read about ${project.title}`}
-                    className="text-[13px] text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground"
+                    className="text-[13px] text-muted-foreground transition-colors hover:text-foreground"
                   >
                     Essay
                   </a>
@@ -86,6 +86,21 @@ export default function Projects() {
                     bullets={project.bullets}
                     className="mt-3 max-w-2xl space-y-2 text-[14px]"
                   />
+                  <figure className="mt-4 max-w-md">
+                    {"image" in project.artifact && project.artifact.image ? (
+                      <img
+                        src={project.artifact.image}
+                        alt={project.artifact.alt}
+                        width={480}
+                        height={360}
+                        loading="lazy"
+                        className="h-auto w-full max-w-xs rounded border border-border"
+                      />
+                    ) : (
+                      <pre className="overflow-x-auto rounded border border-border bg-muted/40 p-3 font-mono text-[11px] text-foreground"><code>{project.artifact.sample}</code></pre>
+                    )}
+                    <figcaption className="mt-1.5 text-[12px] text-muted-foreground">{project.artifact.caption}</figcaption>
+                  </figure>
                   <TechList technologies={project.technologies} className="mt-4" />
                 </div>
               </ExpandablePanel>

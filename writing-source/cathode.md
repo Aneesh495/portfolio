@@ -53,7 +53,7 @@ On Apple Silicon, run `make bench` to compare the kernels and `make test-all` to
 
     build/bin/capture --gif demoscene 150 cathode.gif 320 240
 
-![Frame 150 of Cathode’s demoscene rendered through its CRT pipeline at 480 × 360.](./demoscene.png)
+![Demoscene frame 150 after the CRT pass (480 × 360).](./demoscene.png)
 
 For an easier comparison than the still above, watch the GIF just after a bright shape moves. The renderer has already drawn the shape somewhere else, but the old position stays lit briefly. That light is coming from a previous frame, not from more triangles.
 

@@ -7,7 +7,9 @@
 <meta name="description" content="Follow 42 through a compiler that writes its own machine code, then see what it leaves for the linker.">
 <link rel="canonical" href="https://aneeshkrishna.dev/writing/cinder/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script src="/theme.js"></script>
 <link rel="stylesheet" href="/writing/essays.css">
+<script src="/writing/controls.js" defer></script>
 <meta property="og:type" content="article">
 <meta property="og:title" content="The function call a compiler can’t finish">
 <meta property="og:description" content="Follow 42 through a compiler that writes its own machine code, then see what it leaves for the linker.">
@@ -16,13 +18,13 @@
 <body>
 <a href="#main" class="skip">Skip to content</a>
 <div class="wrap">
-<nav class="site-nav" aria-label="Primary"><a href="/">← Aneesh Krishna</a><a href="/writing/">All essays</a></nav>
+<nav class="site-nav" aria-label="Primary"><a href="/">← Aneesh Krishna</a><div class="nav-tools"><a href="/writing/">All essays</a><button type="button" data-theme-toggle hidden></button></div></nav>
 <main id="main"><article>
 <header class="mast">
 <div class="eyebrow">Cinder / Compilers</div>
 <h1>The function call a compiler can’t finish</h1>
 <p class="dek">Follow 42 through a compiler that writes its own machine code, then see what it leaves for the linker.</p>
-<div class="meta"><span>Aneesh Krishna</span><span>5 min read</span><a href="https://github.com/Aneesh495/cinder">Source on GitHub ↗</a></div>
+<div class="meta"><a href="https://github.com/Aneesh495/cinder" target="_blank" rel="noopener noreferrer">Source on GitHub ↗</a></div>
 </header>
 <div class="prose">
 <p>The call instruction Cinder wrote was five bytes:</p>
@@ -43,7 +45,7 @@ int add_one(int n) {
 <p>The answer is 43. But that answer hides almost all the work. Someone has to decide that <code>6 * 7</code> can be replaced by 42. Someone has to put 42 where a separately compiled function expects its first argument. And someone has to leave enough information in the object file for a linker to find <code>add_one</code> later. Those are three different problems. A decent compiler ought to let you see where it solved each one.</p>
 <h2 id="first-make-the-program-explicit">First, make the program explicit</h2>
 <p>The frontend begins by handling includes, macros and tokens. Its parser builds a tree, and its semantic checks work out what the names mean and which types and conversions the program requires. The declaration of <code>add_one</code> matters even though its body is absent: it tells Cinder the type of the argument and what it should expect back.</p>
-<p>The next representation is where a subtle decision shows up. A source-level variable can mean a place you could write to, or the value you get by reading that place. Those look nearly identical on the page. In Cinder’s <a href="https://github.com/Aneesh495/cinder/blob/fdd97e5c341d531219c5349bba8e937f60fa180c/docs/HIR.md">typed intermediate representation</a>, they are different operations. That distinction is useful when expressions get less polite than this one. In <code>a[i++] += 2</code>, for example, there’s one target place, and finding it must increment <code>i</code> only once. The representation gives the compiler somewhere to keep that place rather than asking a later stage to rediscover it from the text.</p>
+<p>The next representation is where a subtle decision shows up. A source-level variable can mean a place you could write to, or the value you get by reading that place. Those look nearly identical on the page. In Cinder’s <a href="https://github.com/Aneesh495/cinder/blob/fdd97e5c341d531219c5349bba8e937f60fa180c/docs/HIR.md" target="_blank" rel="noopener noreferrer">typed intermediate representation</a>, they are different operations. That distinction is useful when expressions get less polite than this one. In <code>a[i++] += 2</code>, for example, there’s one target place, and finding it must increment <code>i</code> only once. The representation gives the compiler somewhere to keep that place rather than asking a later stage to rediscover it from the text.</p>
 <p>This layer owns the information it needs. One of the tests changes and destroys the original syntax tree before lowering the program. That’s a much better test of which layer owns the data than reading a diagram with an arrow between two boxes. If the later stage is still reaching back into the old tree, the test is built to find out.</p>
 <h2 id="then-change-as-little-as-you-can-get-away-with">Then, change as little as you can get away with</h2>
 <p>Once a function is represented as blocks that lead to other blocks, the compiler can follow values through the program. In this example, nothing takes the address of <code>n</code>, so keeping a memory slot around merely to store a number and load it back buys nothing. And folding <code>6 * 7</code> to 42 leaves the compiler with a number it can pass to the call.</p>
@@ -54,10 +56,10 @@ volatile, after:   inst const 1 1 none 2 none none 000000000000002a …
                    inst local.init 2 none none none 3 none …
                    inst local.load 2 none none 4 none none …</code></pre>
 <p>The multiply disappears in both runs. The memory write and read survive in the volatile run. Testing only that a multiply became a constant would miss the second half of that contract.</p>
-<p>Cinder records the state before and after each named pass. A typed verifier checks the representation at those boundaries. It can catch certain structural mistakes, but it cannot tell you all by itself that an optimization kept the program’s meaning. The <a href="https://github.com/Aneesh495/cinder/blob/fdd97e5c341d531219c5349bba8e937f60fa180c/docs/PASS_PIPELINE.md">pass tests</a> look for both a case the pass should change and one it should leave alone. They also compare what the intermediate program does and, on the native target, run the resulting objects after linking. Checking that the output still works is necessary. Checking that the proposed rewrite actually happened is what stops an optimizer that does nothing from passing the same test.</p>
+<p>Cinder records the state before and after each named pass. A typed verifier checks the representation at those boundaries. It can catch certain structural mistakes, but it cannot tell you all by itself that an optimization kept the program’s meaning. The <a href="https://github.com/Aneesh495/cinder/blob/fdd97e5c341d531219c5349bba8e937f60fa180c/docs/PASS_PIPELINE.md" target="_blank" rel="noopener noreferrer">pass tests</a> look for both a case the pass should change and one it should leave alone. They also compare what the intermediate program does and, on the native target, run the resulting objects after linking. Checking that the output still works is necessary. Checking that the proposed rewrite actually happened is what stops an optimizer that does nothing from passing the same test.</p>
 <h2 id="finally-leave-a-blank-a-linker-can-fill">Finally, leave a blank a linker can fill</h2>
-<p>C knows that <code>add_one</code> takes an integer; the machine needs a more specific instruction. On the Linux x86-64 calling convention Cinder targets, the first ordinary integer argument travels in the RDI register family and the integer return comes back in the RAX family. Cinder’s <a href="https://github.com/Aneesh495/cinder/blob/fdd97e5c341d531219c5349bba8e937f60fa180c/docs/MACHINE_SELECTION.md">machine-selection stage</a> records the argument transfers and which registers the call is free to overwrite. That last part matters when a value must survive the call. Knowing which register is empty now doesn’t tell you what will still be there afterward.</p>
-<p>The encoder writes the actual x86-64 instruction bytes. The <a href="https://github.com/Aneesh495/cinder/blob/fdd97e5c341d531219c5349bba8e937f60fa180c/source/elf64.c">ELF writer</a> then packages the bytes, a symbol entry for the unresolved name and a relocation that points at the call’s displacement. Think of the relocation as a margin note with a byte offset: “Once you know where this name lands, fix up the call here.” Here is the one relevant row from <code>llvm-readelf -Wr main.o</code> on the object above:</p>
+<p>C knows that <code>add_one</code> takes an integer; the machine needs a more specific instruction. On the Linux x86-64 calling convention Cinder targets, the first ordinary integer argument travels in the RDI register family and the integer return comes back in the RAX family. Cinder’s <a href="https://github.com/Aneesh495/cinder/blob/fdd97e5c341d531219c5349bba8e937f60fa180c/docs/MACHINE_SELECTION.md" target="_blank" rel="noopener noreferrer">machine-selection stage</a> records the argument transfers and which registers the call is free to overwrite. That last part matters when a value must survive the call. Knowing which register is empty now doesn’t tell you what will still be there afterward.</p>
+<p>The encoder writes the actual x86-64 instruction bytes. The <a href="https://github.com/Aneesh495/cinder/blob/fdd97e5c341d531219c5349bba8e937f60fa180c/source/elf64.c" target="_blank" rel="noopener noreferrer">ELF writer</a> then packages the bytes, a symbol entry for the unresolved name and a relocation that points at the call’s displacement. Think of the relocation as a margin note with a byte offset: “Once you know where this name lands, fix up the call here.” Here is the one relevant row from <code>llvm-readelf -Wr main.o</code> on the object above:</p>
 <pre class="text"><code>    Offset             Info             Type               Symbol&#39;s Value  Symbol&#39;s Name + Addend
 00000000000000cb  0000000200000004 R_X86_64_PLT32         0000000000000000 add_one - 4</code></pre>
 <p>The instruction starts at <code>0xca</code>; the four-byte displacement starts just after the opcode at <code>0xcb</code>. The processor measures the relative call from the end of that field, not its start. That is the four-byte difference reflected by the <code>-4</code> addend. Cinder writes the instruction and relocation directly; the platform linker supplies the final displacement. No external assembler is involved in <code>-c</code>.</p>
@@ -72,10 +74,10 @@ cc -no-pie main.o add.o -o demo
 ./demo; printf &#39;exit: %s\n&#39; &quot;$?&quot;</code></pre>
 <p>In the trace, compare <code>01-constant-fold.before.cir</code> with <code>01-constant-fold.after.cir</code>: the multiply becomes a constant ending in <code>2a</code>, hexadecimal for 42. In <code>main.o</code>, look for the <code>R_X86_64_PLT32</code> relocation naming <code>add_one</code>. After linking, the program exits with status 43. The <code>cc</code> command gets two object files and no C source; it’s acting as the linker driver. Cinder implements a documented C17 core, not all of C17. It emits Linux ELF even when built on macOS, where producing the file and running it natively are different claims.</p>
 <p>The useful stopping point in this example is <code>main.o</code>. Its call field is intentionally incomplete, while its relocation is already specific enough for an ordinary linker. If the final program is wrong, look at those two things separately: whether the argument made it into the right register and whether the linker patched the right four bytes.</p>
-<p><a href="https://github.com/Aneesh495/cinder">Browse Cinder on GitHub</a></p>
+<p><a href="https://github.com/Aneesh495/cinder" target="_blank" rel="noopener noreferrer">Browse Cinder on GitHub</a></p>
 </div>
 </article></main>
-<footer class="foot"><a href="/writing/">← All engineering essays</a></footer>
+<footer class="foot"><nav class="essay-neighbors" aria-label="Adjacent essays"><a href="/writing/stratum/" rel="prev"><span class="neighbor-label">Previous</span><span>← 01 Stratum</span></a><a href="/writing/cathode/" rel="next"><span class="neighbor-label">Next</span><span>03 Cathode →</span></a></nav></footer>
 </div>
 </body>
 </html>

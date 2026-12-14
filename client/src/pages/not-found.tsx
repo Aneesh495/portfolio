@@ -9,7 +9,7 @@ export default function NotFound() {
       <h1 className="mt-4 font-display text-4xl italic">Page not found.</h1>
       <a
         href="/"
-        className="mt-8 text-[13px] text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground"
+        className="mt-8 text-[13px] text-muted-foreground hover:text-foreground"
       >
         Back to {PROFILE.name}
       </a>
