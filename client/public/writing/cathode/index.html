@@ -8,7 +8,11 @@
 <link rel="canonical" href="https://aneeshkrishna.dev/writing/cathode/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <script src="/theme.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="/writing/essays.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Instrument+Serif:ital@0;1&amp;family=Inter:wght@400;500;600&amp;display=swap">
+<script src="/writing-prefetch.js" defer></script>
 <script src="/writing/controls.js" defer></script>
 <meta property="og:type" content="article">
 <meta property="og:title" content="A graphics engine for a terminal that thinks it’s a TV">
@@ -53,7 +57,7 @@ dsp_rgb2yiq  NEON   3429.0 Mops/s | C   3352.5 Mops/s | 1.02x</code></pre>
 <p>On Apple Silicon, run <code>make bench</code> to compare the kernels and <code>make test-all</code> to exercise the engine. The <a href="https://github.com/Aneesh495/cathode/blob/961b415ee7b477eb0d3a3541c53a4c7b9f226baa/docs/TESTING.md" target="_blank" rel="noopener noreferrer">tests</a> compare NEON against portable references and check deterministic outputs from scenes. To see the result instead, build the project and run:</p>
 <pre><code>build/bin/capture --gif demoscene 150 cathode.gif 320 240</code></pre>
 <figure>
-<img src="./demoscene.png" alt="Demoscene frame 150 after the CRT pass (480 × 360)." />
+<img loading="lazy" decoding="async" src="./demoscene.png" alt="Demoscene frame 150 after the CRT pass (480 × 360)." />
 <figcaption aria-hidden="true">Demoscene frame 150 after the CRT pass (480 × 360).</figcaption>
 </figure>
 <p>In the GIF, watch the screen just behind a bright moving shape. Its previous position stays lit for a few frames.</p>
