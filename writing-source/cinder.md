@@ -2,7 +2,13 @@
 
 Follow 42 through a compiler that writes its own machine code, then see what it leaves for the linker.
 
-A C compiler can know exactly which function you want and still have no idea where that function will end up. That gap is where Cinder, my C compiler, got interesting.
+The call instruction Cinder wrote was five bytes:
+
+```text
+ca: e8 00 00 00 00    callq 0xcf <main+0xcf>
+```
+
+Four of those bytes are zero because this is an object file, not a program to run. In this file the processor would appear to call the next instruction. A separate record tells the linker what belongs in that field before the program can use it.
 
 Consider two files:
 
@@ -37,7 +43,17 @@ This layer owns the information it needs. One of the tests changes and destroys 
 
 Once a function is represented as blocks that lead to other blocks, the compiler can follow values through the program. In this example, nothing takes the address of `n`, so keeping a memory slot around merely to store a number and load it back buys nothing. And folding `6 * 7` to 42 leaves the compiler with a number it can pass to the call.
 
-Now try the same thought experiment with `volatile int n`. The number may still be 42, but the fact that the program reads and writes its storage matters. You can’t substitute a register and congratulate yourself for making the code smaller. The interesting part of an optimization is usually the condition under which you *don’t* run it.
+Now try the same thought experiment with `volatile int n`. The number may still be 42, but the fact that the program reads and writes its storage matters. The trace from the pinned compiler shows which operations changed. Below are the beginnings of the actual serialized instructions; trailing fields are omitted.
+
+```text
+ordinary, before:  inst mul   1 1 none 2 0 1 …
+ordinary, after:   inst const 1 1 none 2 none none 000000000000002a …
+volatile, after:   inst const 1 1 none 2 none none 000000000000002a …
+                   inst local.init 2 none none none 3 none …
+                   inst local.load 2 none none 4 none none …
+```
+
+The multiply disappears in both runs. The memory write and read survive in the volatile run. Testing only that a multiply became a constant would miss the second half of that contract.
 
 Cinder records the state before and after each named pass. A typed verifier checks the representation at those boundaries. It can catch certain structural mistakes, but it cannot tell you all by itself that an optimization kept the program’s meaning. The [pass tests](https://github.com/Aneesh495/cinder/blob/fdd97e5c341d531219c5349bba8e937f60fa180c/docs/PASS_PIPELINE.md) look for both a case the pass should change and one it should leave alone. They also compare what the intermediate program does and, on the native target, run the resulting objects after linking. Checking that the output still works is necessary. Checking that the proposed rewrite actually happened is what stops an optimizer that does nothing from passing the same test.
 
@@ -45,7 +61,14 @@ Cinder records the state before and after each named pass. A typed verifier chec
 
 C knows that `add_one` takes an integer; the machine needs a more specific instruction. On the Linux x86-64 calling convention Cinder targets, the first ordinary integer argument travels in the RDI register family and the integer return comes back in the RAX family. Cinder’s [machine-selection stage](https://github.com/Aneesh495/cinder/blob/fdd97e5c341d531219c5349bba8e937f60fa180c/docs/MACHINE_SELECTION.md) records the argument transfers and which registers the call is free to overwrite. That last part matters when a value must survive the call. Knowing which register is empty now doesn’t tell you what will still be there afterward.
 
-The encoder writes the actual x86-64 instruction bytes. The [ELF writer](https://github.com/Aneesh495/cinder/blob/fdd97e5c341d531219c5349bba8e937f60fa180c/source/elf64.c) then packages the bytes, a symbol entry for the unresolved name and a relocation that points at the call’s displacement. Think of the relocation as a margin note with a byte offset: “Once you know where this name lands, fix up the call here.” Cinder emits those records directly. The host assembler isn’t needed for `-c`. The platform linker is; keeping that boundary visible makes it clear which part this project owns.
+The encoder writes the actual x86-64 instruction bytes. The [ELF writer](https://github.com/Aneesh495/cinder/blob/fdd97e5c341d531219c5349bba8e937f60fa180c/source/elf64.c) then packages the bytes, a symbol entry for the unresolved name and a relocation that points at the call’s displacement. Think of the relocation as a margin note with a byte offset: “Once you know where this name lands, fix up the call here.” Here is the one relevant row from `llvm-readelf -Wr main.o` on the object above:
+
+```text
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+00000000000000cb  0000000200000004 R_X86_64_PLT32         0000000000000000 add_one - 4
+```
+
+The instruction starts at `0xca`; the four-byte displacement starts just after the opcode at `0xcb`. The processor measures the relative call from the end of that field, not its start. That is the four-byte difference reflected by the `-4` addend. Cinder writes the instruction and relocation directly; the platform linker supplies the final displacement. No external assembler is involved in `-c`.
 
 On Linux x86-64, you can follow both trails, the optimization and the unresolved call:
 
@@ -62,6 +85,6 @@ cc -no-pie main.o add.o -o demo
 
 In the trace, compare `01-constant-fold.before.cir` with `01-constant-fold.after.cir`: the multiply becomes a constant ending in `2a`, hexadecimal for 42. In `main.o`, look for the `R_X86_64_PLT32` relocation naming `add_one`. After linking, the program exits with status 43. The `cc` command gets two object files and no C source; it’s acting as the linker driver. Cinder implements a documented C17 core, not all of C17. It emits Linux ELF even when built on macOS, where producing the file and running it natively are different claims.
 
-The answer was always going to be 43. The interesting question is whether you can say where the 42 came from, how it got into the calling convention, and why the call instruction was allowed to leave the compiler unfinished. With Cinder, you can open a file for each answer.
+The useful stopping point in this example is `main.o`. Its call field is intentionally incomplete, while its relocation is already specific enough for an ordinary linker. If the final program is wrong, look at those two things separately: whether the argument made it into the right register and whether the linker patched the right four bytes.
 
 [Browse Cinder on GitHub](https://github.com/Aneesh495/cinder)

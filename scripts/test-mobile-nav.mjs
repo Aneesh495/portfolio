@@ -42,6 +42,7 @@ try {
   assert.equal(new URL(page.url()).pathname, '/writing/');
   await page.getByRole('heading', { name: 'Engineering notes', exact: true }).waitFor();
   assert.equal(await page.locator('.essay-list a').count(), 6);
+  assert.ok(!(await page.locator('main').innerText()).includes(String.fromCharCode(0x2014)));
   const standalone = await browser.newPage({ viewport: { width: 360, height: 760 }, javaScriptEnabled: false });
   await standalone.route('**/*', route => new URL(route.request().url()).origin === origin
     ? route.continue() : route.abort());
@@ -53,6 +54,8 @@ try {
     assert.equal(await standalone.locator('link[rel=canonical]').getAttribute('href'),
       'https://aneeshkrishna.dev' + path);
     assert.equal(await standalone.locator('article .prose').count(), 1);
+    assert.ok(!(await standalone.locator('article').innerText()).includes(String.fromCharCode(0x2014)),
+      slug + ' should not contain em dashes');
     assert.equal(await standalone.getByRole('link', { name: /Source on GitHub/ }).getAttribute('href'),
       'https://github.com/Aneesh495/' + slug);
   }
