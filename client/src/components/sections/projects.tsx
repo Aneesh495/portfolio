@@ -19,27 +19,26 @@ export default function Projects() {
           const open = isOpen(project.title);
           return (
             <article key={project.title}>
-              <div className="flex items-center justify-between gap-3 py-4 md:py-5">
+              <div className="relative flex items-center justify-between gap-3 py-4 pr-11 sm:pr-12 md:py-5">
+                <div className="flex min-w-0 items-baseline gap-3">
+                  <span className="font-mono text-[11px] text-muted-foreground">0{i + 1}</span>
+                  <h3 className="text-lg font-medium tracking-tight text-foreground md:text-xl">
+                    {project.title}
+                  </h3>
+                  <span className="hidden text-[13px] text-muted-foreground sm:inline">
+                    {project.blurb}
+                  </span>
+                </div>
                 <button
                   type="button"
                   onClick={() => toggle(project.title)}
-                  className="group min-w-0 flex-1 text-left"
+                  className="group absolute inset-0 z-10 flex w-full items-center justify-end rounded-sm pr-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  aria-label={open ? `Collapse ${project.title}` : `Expand ${project.title}`}
                   aria-expanded={open}
                 >
-                  <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-[11px] text-muted-foreground">
-                      0{i + 1}
-                    </span>
-                    <h3 className="text-lg font-medium tracking-tight text-foreground md:text-xl">
-                      {project.title}
-                    </h3>
-                    <span className="hidden text-[13px] text-muted-foreground sm:inline">
-                      {project.blurb}
-                    </span>
-                  </div>
+                  <ExpandIndicator open={open} />
                 </button>
-
-                <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
+                <div className="relative z-20 flex shrink-0 items-center gap-2.5 sm:gap-3">
                   <a
                     href={project.essay}
                     aria-label={`Read about ${project.title}`}
@@ -58,19 +57,6 @@ export default function Projects() {
                       <ArrowUpRight className="h-3.5 w-3.5" />
                     </a>
                   )}
-                  <button
-                    type="button"
-                    onClick={() => toggle(project.title)}
-                    className="group ml-1 grid size-9 place-items-center rounded transition-colors hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring sm:ml-2"
-                    aria-label={
-                      open
-                        ? `Collapse ${project.title}`
-                        : `Expand ${project.title}`
-                    }
-                    aria-expanded={open}
-                  >
-                    <ExpandIndicator open={open} />
-                  </button>
                 </div>
               </div>
 

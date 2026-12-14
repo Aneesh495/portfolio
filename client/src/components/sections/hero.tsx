@@ -1,11 +1,13 @@
+import CopyEmailLink from "@/components/fx/copy-email-link";
 import { Container } from "@/components/layout/page-shell";
 import { PROFILE } from "@/lib/content";
 
 const LINKS = [
   { href: PROFILE.github, label: "GitHub" },
   { href: PROFILE.linkedin, label: "LinkedIn" },
-  { href: `mailto:${PROFILE.email}`, label: "Email" },
 ];
+
+const shortcutClass = "rounded-sm py-1 text-[hsl(var(--link))] transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 export default function Hero() {
   return (
@@ -29,7 +31,7 @@ export default function Hero() {
             <span className="mt-1 block font-display text-[2rem] leading-none text-foreground">Engineering notes</span>
             <span className="mt-1.5 block text-[13px] text-muted-foreground">Six projects, taken apart.</span>
           </span>
-          <span aria-hidden="true" className="pr-1 text-xl text-[hsl(var(--link))] transition-transform group-hover:translate-x-0.5 group-hover:text-foreground">↗</span>
+          <span aria-hidden="true" className="pr-1 text-xl text-[hsl(var(--link))] transition-transform group-hover:translate-x-0.5 group-hover:text-foreground">→</span>
         </a>
 
         <nav aria-label="Portfolio links" className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px]">
@@ -37,13 +39,14 @@ export default function Hero() {
             <a
               key={link.label}
               href={link.href}
-              target={link.href.startsWith("https://") ? "_blank" : undefined}
-              rel={link.href.startsWith("https://") ? "noopener noreferrer" : undefined}
-              className="rounded-sm py-1 text-[hsl(var(--link))] transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={shortcutClass}
             >
               {link.label}
             </a>
           ))}
+          <CopyEmailLink label="Email" className={shortcutClass} />
         </nav>
       </Container>
     </section>

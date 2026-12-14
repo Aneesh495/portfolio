@@ -19,6 +19,10 @@
       if (event.key === "portfolio-theme" || event.key === null) sync();
     });
     addEventListener("pageshow", sync);
+    document.addEventListener("prerenderingchange", sync);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") sync();
+    });
     media.addEventListener("change", sync);
   }
   sync();
