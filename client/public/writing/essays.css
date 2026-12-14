@@ -94,6 +94,7 @@ h1 { font-size: clamp(3.25rem, 9vw, 6.5rem); letter-spacing: -.03em; margin: .5r
 .summary { display: block; color: var(--muted); font-size: .94rem; line-height: 1.55; }
 .arrow { color: var(--link); }
 .foot { border-top: 1px solid var(--line); color: var(--muted); font: .78rem/1.5 var(--mono); margin-top: 3rem; padding-block: 1.15rem 3.5rem; }
+.index-foot { border-top: 0; margin-top: 0; padding-block-start: 1.15rem; }
 .essay-neighbors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
 .essay-neighbors a { display: grid; gap: .28rem; }
 .essay-neighbors a[rel="next"] { grid-column: 2; text-align: right; }

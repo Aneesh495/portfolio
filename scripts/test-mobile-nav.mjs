@@ -43,6 +43,11 @@ try {
   assert.equal(new URL(page.url()).pathname, '/writing/');
   await page.getByRole('heading', { name: 'Engineering notes', exact: true }).waitFor();
   assert.equal(await page.locator('.essay-list a').count(), 6);
+  assert.equal(await page.getByRole("link", { name: "← Selected work", exact: true }).getAttribute("href"), "/#projects");
+  assert.deepEqual(await page.locator(".index-foot").evaluate(footer => {
+    const css = getComputedStyle(footer);
+    return [css.borderTopWidth, css.marginTop];
+  }), ["0px", "0px"]);
   assert.ok(!(await page.locator('main').innerText()).includes(String.fromCharCode(0x2014)));
   const standalone = await browser.newPage({ viewport: { width: 360, height: 760 }, javaScriptEnabled: false });
   await standalone.route('**/*', route => new URL(route.request().url()).origin === origin

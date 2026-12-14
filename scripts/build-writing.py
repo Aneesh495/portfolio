@@ -116,7 +116,7 @@ def build():
 {rows}
 </ol>
 </main>
-<footer class="foot"><a href="/#projects">← Selected projects</a></footer>"""
+<footer class="foot index-foot"><a href="/#projects">← Selected work</a></footer>"""
     (OUT / "index.html").write_text(shell("Engineering notes", description, "/writing/", index), encoding="utf-8")
 
 
