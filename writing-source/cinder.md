@@ -1,4 +1,4 @@
-# What does it take to compile one function call?
+# The function call a compiler can’t finish
 
 Follow 42 through a compiler that writes its own machine code, then see what it leaves for the linker.
 
