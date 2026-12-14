@@ -32,7 +32,32 @@ for (const code of document.querySelectorAll(".prose pre > code")) {
   const status = document.createElement("span");
   status.setAttribute("role", "status");
   status.className = "copy-status";
-  frame.prepend(status, copy);
+  const overflow = document.createElement("span");
+  overflow.className = "code-overflow";
+  overflow.setAttribute("aria-hidden", "true");
+  overflow.hidden = true;
+  frame.prepend(status, copy, overflow);
+  const updateOverflow = () => {
+    const max = pre.scrollWidth - pre.clientWidth;
+    const scrollable = max > 1;
+    overflow.hidden = !scrollable;
+    if (scrollable) {
+      const moreToRight = pre.scrollLeft < max - 1;
+      overflow.textContent = moreToRight ? "Scroll for more →" : "← Scroll back";
+      pre.tabIndex = 0;
+      pre.setAttribute("role", "region");
+      pre.setAttribute("aria-label", "Code sample, scroll horizontally");
+    } else {
+      pre.removeAttribute("tabindex");
+      pre.removeAttribute("role");
+      pre.removeAttribute("aria-label");
+    }
+  };
+  pre.addEventListener("scroll", updateOverflow, { passive: true });
+  const resize = new ResizeObserver(updateOverflow);
+  resize.observe(pre);
+  resize.observe(code);
+  updateOverflow();
   let reset;
   copy.addEventListener("click", async () => {
     clearTimeout(reset);

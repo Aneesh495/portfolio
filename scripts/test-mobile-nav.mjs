@@ -17,7 +17,7 @@ try {
   await page.goto(origin);
   const header = page.getByRole('banner');
   const menu = header.getByRole('button', { name: /^(Menu|Close menu)$/ });
-  const projects = header.getByRole('link', { name: 'Projects', exact: true });
+  const projects = header.getByRole('link', { name: 'Selected work', exact: true });
   await menu.press('Enter');
   await projects.waitFor();
   assert.equal(await menu.getAttribute('aria-expanded'), 'true');
@@ -129,6 +129,25 @@ try {
   await frame.scrollIntoViewIfNeeded();
   await page.waitForFunction(() => document.querySelector("#projects img")?.naturalWidth === 480);
   assert.equal(await page.locator("#projects img").evaluate(img => img.naturalHeight), 360);
+  const desktopNav = page.getByRole("navigation", { name: "Primary" });
+  assert.equal(await desktopNav.getByRole("link", { name: "Writing", exact: true }).getAttribute("href"), "/writing/");
+  const hit = await cathode.getByRole("button", { name: "Collapse Cathode" }).boundingBox();
+  assert.ok(hit && hit.width >= 32 && hit.height >= 32);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await desktopNav.locator('a[href="#contact"][aria-current="location"]').waitFor();
+  const backTop = page.getByRole("link", { name: "Back to top ↑" });
+  await backTop.click();
+  await page.waitForFunction(() => window.scrollY < 4);
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto(origin + "/writing/cinder/");
+  const scroller = page.getByRole("region", { name: "Code sample, scroll horizontally" }).last();
+  await scroller.waitFor();
+  const overflowCue = scroller.locator("..").locator(".code-overflow");
+  assert.equal(await overflowCue.innerText(), "Scroll for more →");
+  await scroller.focus();
+  await scroller.evaluate(pre => { pre.scrollLeft = pre.scrollWidth; });
+  await page.getByText("← Scroll back", { exact: true }).waitFor();
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
   console.log("Verified shared theme, clipboard, neighboring essays, link behavior, homepage grid and project artifact.");
 
 } finally {

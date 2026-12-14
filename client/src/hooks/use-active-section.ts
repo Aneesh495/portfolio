@@ -14,6 +14,11 @@ export function useActiveSection(sectionIds: readonly string[]) {
     if (elements.length === 0) return;
 
     const updateFromScroll = () => {
+      const scrollEnd = document.documentElement.scrollHeight - window.innerHeight;
+      if (scrollEnd > 0 && window.scrollY >= scrollEnd - 20) {
+        setActiveId(elements[elements.length - 1].id);
+        return;
+      }
       const threshold = 140;
       let current = "";
 
@@ -23,15 +28,6 @@ export function useActiveSection(sectionIds: readonly string[]) {
           current = el.id;
           break;
         }
-      }
-
-      // Activate the last section when scrolled to the bottom of a compact page.
-      if (
-        !current &&
-        window.innerHeight + window.scrollY >=
-          document.documentElement.scrollHeight - 24
-      ) {
-        current = elements[elements.length - 1].id;
       }
 
       setActiveId(current);
@@ -44,11 +40,13 @@ export function useActiveSection(sectionIds: readonly string[]) {
 
     for (const el of elements) observer.observe(el);
     window.addEventListener("scroll", updateFromScroll, { passive: true });
+    window.addEventListener("resize", updateFromScroll);
     updateFromScroll();
 
     return () => {
       observer.disconnect();
       window.removeEventListener("scroll", updateFromScroll);
+      window.removeEventListener("resize", updateFromScroll);
     };
   }, [sectionIds]);
 

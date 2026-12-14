@@ -35,7 +35,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.75 var(--sans); }
 .wrap { width: min(100% - 3rem, 47rem); margin-inline: auto; }
-.site-nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.25rem; border-bottom: 1px solid var(--line); font: .78rem/1.5 var(--mono); }
+.site-nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.25rem; border-bottom: 1px solid var(--line); font: .82rem/1.5 var(--sans); }
 .nav-tools { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: .25rem .9rem; }
 a { color: var(--link); text-decoration: none; }
 a:hover { color: var(--ink); }
@@ -65,7 +65,10 @@ h1 { font-size: clamp(3.25rem, 9vw, 6.5rem); letter-spacing: -.03em; margin: .5r
 .prose :not(pre) > code { background: var(--panel); padding: .08em .24em; border-radius: .22em; }
 .prose pre code { white-space: pre; }
 .code-frame { position: relative; }
-.code-frame pre { padding-top: 2.8rem; }
+.code-frame pre { padding-top: 2.8rem; scrollbar-color: var(--muted) var(--panel); scrollbar-width: thin; }
+.code-frame code { display: block; width: max-content; min-width: 100%; }
+.code-overflow { position: absolute; inset: .72rem auto auto 1rem; color: var(--muted); font: .72rem/1.4 var(--mono); pointer-events: none; }
+.code-frame pre:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
 .copy-code { position: absolute; inset: .5rem .5rem auto auto; font: .72rem/1.4 var(--mono); }
 .copy-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (hover: hover) and (pointer: fine) {
