@@ -14,7 +14,7 @@ export default function Contact() {
       className="pt-6 pb-10 md:pt-8 md:pb-12"
     >
       <p className="max-w-md text-[17px] leading-relaxed text-muted-foreground">
-        I’m happy to talk about systems work, open source, or anything you tried from the notes.
+        Open to talking systems.
       </p>
 
       <div className="mt-6 space-y-3">
