@@ -20,6 +20,7 @@ def shell(title, description, path, content, article=False):
     url = ORIGIN + path
     og_type = "article" if article else "website"
     back_href, back_label = ("/writing/", "All essays") if article else ("/", "Aneesh Krishna")
+    preload = '<link rel="preload" href="/writing/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>\n' if article else ""
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -33,7 +34,7 @@ def shell(title, description, path, content, article=False):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="/portfolio-palette.css">
-<link rel="stylesheet" href="/writing/essays.css">
+{preload}<link rel="stylesheet" href="/writing/essays.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Instrument+Serif:ital@0;1&amp;family=Inter:wght@400;500;600&amp;display=swap">
 <script src="/writing-prefetch.js" defer></script>
 <script src="/writing/controls.js" defer></script>

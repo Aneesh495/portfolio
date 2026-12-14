@@ -70,20 +70,18 @@ try {
   const shortcuts = hero.getByRole('navigation', { name: 'Portfolio links' });
   assert.equal(await hero.getByText('CS at Purdue', { exact: true }).count(), 1);
   assert.doesNotMatch(await hero.innerText(), /Incoming @ Optiver|Previously Amazon/);
-  assert.deepEqual(await shortcuts.getByRole('link').allTextContents(), ['GitHub', 'Email', 'Portfolio', 'LinkedIn']);
+  assert.deepEqual(await shortcuts.getByRole('link').allTextContents(), ['GitHub', 'LinkedIn', 'Email']);
   assert.match(await shortcuts.getByRole('link', { name: 'Email' }).getAttribute('href'), /^mailto:/);
   assert.equal(await shortcuts.getByRole('link', { name: 'GitHub' }).getAttribute('target'), '_blank');
   for (const width of [320, 390, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     const linkRow = await shortcuts.boundingBox();
     const notesRow = await notes.boundingBox();
-    assert.ok(linkRow && notesRow && linkRow.y + linkRow.height < notesRow.y, 'Links must sit above Engineering notes');
+    assert.ok(linkRow && notesRow && notesRow.y + notesRow.height < linkRow.y, 'Links must sit below Engineering notes');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
   }
   await page.setViewportSize({ width: 390, height: 844 });
-  await shortcuts.getByRole('link', { name: 'Portfolio' }).press('Enter');
-  await page.waitForURL('**/#projects');
-  await page.goto(origin);
+  assert.equal(await shortcuts.getByRole('link', { name: 'Portfolio', exact: true }).count(), 0);
 
   const projectsSection = page.locator('#projects');
   assert.deepEqual(await projectsSection.getByRole('heading', { level: 3 }).allTextContents(),
@@ -93,6 +91,7 @@ try {
   assert.equal(new URL(page.url()).pathname, '/writing/');
   await page.getByRole('heading', { name: 'Engineering notes', exact: true }).waitFor();
   assert.equal(await page.locator('.essay-list a').count(), 6);
+  assert.equal(await page.locator('link[rel="preload"][href*="newsreader"]').count(), 0);
   assert.equal(await page.getByRole("link", { name: "← Selected work", exact: true }).getAttribute("href"), "/#projects");
   assert.deepEqual(await page.locator(".index-foot").evaluate(footer => {
     const css = getComputedStyle(footer);
@@ -169,6 +168,15 @@ try {
   for (let i = 0; i < slugs.length; i++) {
     await page.goto(origin + "/writing/" + slugs[i] + "/");
     assert.equal(await page.locator("h1").textContent(), titles[i]);
+    const proseFont = await page.locator(".prose p").first().evaluate(el => getComputedStyle(el).fontFamily);
+    assert.match(proseFont, /^Newsreader/);
+    assert.match(await page.locator("h1").evaluate(el => getComputedStyle(el).fontFamily), /Instrument Serif/);
+    assert.equal(await page.locator('link[rel="preload"][href="/writing/fonts/newsreader.woff2"]').count(), 1);
+    assert.equal(await page.evaluate(async () =>
+      (await document.fonts.load('400 20px Newsreader', 'Reading')).some(face => face.status === 'loaded')), true);
+    if (await page.locator(".prose pre code").count()) {
+      assert.match(await page.locator(".prose pre code").first().evaluate(el => getComputedStyle(el).fontFamily), /IBM Plex Mono/);
+    }
     assert.equal((await page.locator(".mast .eyebrow").textContent()).toLowerCase(),
       (slugs[i] + " / " + fields[i]).toLowerCase());
     assert.equal(await page.locator(".meta").innerText(), "Source on GitHub ↗");

@@ -1,3 +1,17 @@
+@font-face {
+  font-family: Newsreader;
+  src: url("/writing/fonts/newsreader.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: Newsreader;
+  src: url("/writing/fonts/newsreader-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+}
 :root {
   --serif: "Instrument Serif", Georgia, serif;
   --sans: Inter, system-ui, sans-serif;
@@ -31,7 +45,11 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.02; tex
 h1 { font-size: clamp(3.25rem, 9vw, 6.5rem); letter-spacing: -.03em; margin: .5rem 0 1rem; }
 .dek { font-size: clamp(1.08rem, 2.5vw, 1.25rem); line-height: 1.55; max-width: 39rem; text-wrap: balance; color: hsl(var(--muted-foreground)); margin: 0 0 1.35rem; }
 .meta { display: flex; gap: .65rem 1.1rem; flex-wrap: wrap; }
-.prose { font-size: clamp(1rem, 1.7vw, 1.1rem); overflow-wrap: anywhere; }
+.prose {
+  font: 400 clamp(1.125rem, 2.15vw, 1.25rem)/1.65 Newsreader, Georgia, serif;
+  overflow-wrap: anywhere;
+}
+.prose table, .prose figcaption { font-family: var(--sans); }
 .prose h2 { margin: 2.15em 0 calc(.45em + 5px); font-size: clamp(2rem, 5vw, 3.1rem); }
 .prose h3 { margin: 1.8em 0 .5em; font-size: 1.7rem; }
 .prose p { margin: 0 0 1.15em; }
