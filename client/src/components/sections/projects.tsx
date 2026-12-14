@@ -61,7 +61,7 @@ export default function Projects() {
               </div>
 
               <ExpandablePanel open={open}>
-                <div className="pb-6 sm:pl-7">
+                <div className="pb-6 pl-7">
                   <p className="mb-2 text-[13px] text-muted-foreground sm:hidden">
                     {project.blurb}
                   </p>

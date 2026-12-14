@@ -92,6 +92,19 @@ try {
   await page.locator("#contact").getByRole("status").getByText("Email copied.", { exact: true }).waitFor();
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), "hi@aneeshkrishna.dev");
   assert.equal(await page.locator("#contact a").getAttribute("href"), "mailto:hi@aneeshkrishna.dev");
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
+      writeText: () => Promise.reject(new Error("Clipboard unavailable")),
+    }});
+  });
+  await shortcuts.getByRole("link", { name: "Email", exact: true }).click();
+  await shortcuts.getByText("Copy failed", { exact: true }).waitFor();
+  assert.notEqual(await shortcuts.getByText("Copy failed", { exact: true }).boundingBox(), null);
+  await page.locator("#contact a").press("Enter");
+  await page.locator("#contact").getByText("Copy failed", { exact: true }).waitFor();
+  assert.notEqual(await page.locator("#contact").getByText("Copy failed", { exact: true }).boundingBox(), null);
+  await page.evaluate(() => { delete navigator.clipboard; });
+
   assert.equal(await page.locator("#experience article").filter({ hasText: "Optiver" }).getByRole("button").count(), 0);
   assert.equal(await notes.locator("[aria-hidden]").textContent(), "→");
 
@@ -206,7 +219,20 @@ try {
   assert.equal(await copyControl.locator("use").getAttribute("href"), "/writing/code-icons.svg#check");
   const codeBounds = await page.locator(".prose pre").first().boundingBox();
   const iconBounds = await copyControl.boundingBox();
-  assert.ok(iconBounds && codeBounds && iconBounds.x >= codeBounds.x + codeBounds.width && iconBounds.y - codeBounds.y <= 6);
+  assert.ok(iconBounds && codeBounds && iconBounds.x - (codeBounds.x + codeBounds.width) >= 8 && iconBounds.y - codeBounds.y <= 6);
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
+      writeText: () => Promise.reject(new Error("Clipboard unavailable")),
+    }});
+  });
+  await copyControl.press("Enter");
+  const failure = page.locator(".code-frame .copy-feedback").first();
+  await failure.waitFor();
+  assert.notEqual(await failure.boundingBox(), null);
+  assert.equal(await failure.innerText(), "Copy failed");
+  assert.equal(await page.evaluate(() => getSelection()?.toString()), snippet);
+  await page.evaluate(() => { delete navigator.clipboard; });
+
   const topPadding = await page.locator(".prose pre").first().evaluate(el => parseFloat(getComputedStyle(el).paddingTop));
   assert.ok(topPadding <= 16, "copy control must not make room with a tall top band");
 
@@ -229,8 +255,12 @@ try {
     assert.equal(await page.locator(".essay-neighbors [rel=next]").count(), i < slugs.length - 1 ? 1 : 0);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     const essayNav = page.locator(".site-nav");
-    assert.deepEqual(await essayNav.getByRole("link").allTextContents(), ["← All essays"]);
-    assert.equal(await essayNav.locator(":scope > a").getAttribute("href"), "/writing/");
+    assert.deepEqual(await essayNav.getByRole("link").allTextContents(), ["Aneesh Krishna", "All essays"]);
+    assert.equal(await essayNav.getByRole("link", { name: "Aneesh Krishna", exact: true }).getAttribute("href"), "/");
+    assert.equal(await essayNav.getByRole("link", { name: "All essays", exact: true }).getAttribute("href"), "/writing/");
+    const source = page.locator(".meta a");
+    assert.notEqual(await source.evaluate(el => getComputedStyle(el).backgroundColor), "rgba(0, 0, 0, 0)");
+    assert.equal(await source.evaluate(el => getComputedStyle(el).textDecorationLine), "none");
     assert.equal(await essayNav.locator(".nav-tools").getByRole("link").count(), 0);
     assert.equal(await essayNav.locator(".nav-tools").getByRole("button").count(), 1);
     assert.equal(await page.locator("a.essay-home").getAttribute("href"), "/");
@@ -245,7 +275,7 @@ try {
     await auditLinks();
   }
 
-  await page.getByRole("link", { name: "← All essays", exact: true }).press("Enter");
+  await page.getByRole("link", { name: "All essays", exact: true }).press("Enter");
   await page.waitForURL("**/writing/");
   assert.equal(await page.locator(".essay-list a").count(), 6);
   await page.getByRole("link", { name: "← Aneesh Krishna", exact: true }).click();

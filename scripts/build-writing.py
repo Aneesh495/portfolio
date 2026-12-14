@@ -19,7 +19,7 @@ def h(value):
 def shell(title, description, path, content, article=False):
     url = ORIGIN + path
     og_type = "article" if article else "website"
-    back_href, back_label = ("/writing/", "All essays") if article else ("/", "Aneesh Krishna")
+    back = '<span class="breadcrumbs"><a href="/">Aneesh Krishna</a><span aria-hidden="true">/</span><a href="/writing/">All essays</a></span>' if article else '<a href="/">← Aneesh Krishna</a>'
     preload = '<link rel="preload" href="/writing/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>\n' if article else ""
     return f"""<!doctype html>
 <html lang="en">
@@ -34,10 +34,10 @@ def shell(title, description, path, content, article=False):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="/portfolio-palette.css">
-{preload}<link rel="stylesheet" href="/writing/essays.css?v=2">
+{preload}<link rel="stylesheet" href="/writing/essays.css?v=3">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Instrument+Serif:ital@0;1&amp;family=Inter:wght@400;500;600&amp;display=swap">
 <script src="/writing-prefetch.js" defer></script>
-<script src="/writing/controls.js" defer></script>
+<script src="/writing/controls.js?v=2" defer></script>
 <meta property="og:type" content="{og_type}">
 <meta property="og:title" content="{h(title)}">
 <meta property="og:description" content="{h(description)}">
@@ -46,7 +46,7 @@ def shell(title, description, path, content, article=False):
 <body>
 <a href="#main" class="skip">Skip to content</a>
 <div class="wrap">
-<nav class="site-nav" aria-label="Primary"><a href="{back_href}">← {back_label}</a><div class="nav-tools"><button type="button" data-theme-toggle hidden><svg width="16" height="16" aria-hidden="true"><use href="/theme-icons.svg#sun"></use></svg></button></div></nav>
+<nav class="site-nav" aria-label="Primary">{back}<div class="nav-tools"><button type="button" data-theme-toggle hidden><svg width="16" height="16" aria-hidden="true"><use href="/theme-icons.svg#sun"></use></svg></button></div></nav>
 {content}
 </div>
 </body>
