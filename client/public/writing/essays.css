@@ -70,24 +70,24 @@ h1 { font-size: clamp(3.25rem, 9vw, 6.5rem); letter-spacing: -.03em; margin: .5r
 .code-frame {
   position: relative;
   display: grid;
-  grid-template-columns: 2.6rem minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 2.6rem;
   margin-block: 1em;
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: .35rem;
 }
 .code-frame pre {
-  grid-column: 2; grid-row: 1;
-  margin: 0; padding: .85rem .85rem .85rem .1rem;
+  grid-column: 1; grid-row: 1;
+  margin: 0; padding: .85rem .1rem .85rem .85rem;
   border: 0; background: transparent;
   scrollbar-color: var(--muted) var(--panel); scrollbar-width: thin;
 }
 .code-frame[data-overflow] pre { padding-bottom: 1.4rem; }
 .code-frame code { display: block; width: max-content; min-width: 100%; }
-.code-overflow { position: absolute; inset: auto .75rem .24rem auto; color: var(--muted); font: .7rem/1.3 var(--mono); pointer-events: none; }
+.code-overflow { position: absolute; inset: auto 3.35rem .24rem auto; color: var(--muted); font: .7rem/1.3 var(--mono); pointer-events: none; }
 .code-frame pre:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
 .copy-code {
-  grid-column: 1; grid-row: 1; place-self: start center;
+  grid-column: 2; grid-row: 1; place-self: start center;
   display: grid; place-items: center; width: 2rem; height: 2rem; margin-top: .25rem;
 }
 .copy-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
