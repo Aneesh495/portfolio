@@ -31,6 +31,32 @@ try {
   await page.waitForURL('**/#projects');
   assert.equal(await menu.getAttribute('aria-expanded'), 'false', 'a chosen link should close the menu');
   console.log('Verified keyboard opening, Escape dismissal, focus return and navigation to Projects on mobile.');
+  await page.goto(origin);
+  const notes = page.getByRole('link', { name: 'Engineering notes' });
+  assert.equal(await notes.getAttribute('href'), '/writing/');
+  const projectsSection = page.locator('#projects');
+  assert.deepEqual(await projectsSection.getByRole('heading', { level: 3 }).allTextContents(),
+    ['Stratum OS', 'Cinder', 'Cathode', 'Planck', 'Splice', 'Caissa']);
+  assert.equal(await projectsSection.getByRole('link', { name: /^Read about / }).count(), 6);
+  await notes.click();
+  assert.equal(new URL(page.url()).pathname, '/writing/');
+  await page.getByRole('heading', { name: 'Engineering notes', exact: true }).waitFor();
+  assert.equal(await page.locator('.essay-list a').count(), 6);
+  const standalone = await browser.newPage({ viewport: { width: 360, height: 760 }, javaScriptEnabled: false });
+  await standalone.route('**/*', route => new URL(route.request().url()).origin === origin
+    ? route.continue() : route.abort());
+  for (const slug of ['stratum', 'cinder', 'cathode', 'planck', 'splice', 'caissa']) {
+    const path = '/writing/' + slug + '/';
+    const response = await standalone.goto(origin + path);
+    assert.equal(response?.status(), 200);
+    assert.equal(await standalone.getByRole('heading', { level: 1 }).count(), 1);
+    assert.equal(await standalone.locator('link[rel=canonical]').getAttribute('href'),
+      'https://aneeshkrishna.dev' + path);
+    assert.equal(await standalone.locator('article .prose').count(), 1);
+    assert.equal(await standalone.getByRole('link', { name: /Source on GitHub/ }).getAttribute('href'),
+      'https://github.com/Aneesh495/' + slug);
+  }
+  await standalone.close();
 } finally {
   await browser?.close();
   await new Promise(resolve => server.httpServer.close(resolve));

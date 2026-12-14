@@ -24,7 +24,20 @@ export default function Hero() {
           and Caterpillar.
         </p>
 
-        <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[13px]">
+        <a
+          href="/writing/"
+          aria-label="Engineering notes"
+          className="group mt-8 flex max-w-xl items-center justify-between gap-4 border-y border-border py-3.5 transition-colors hover:border-foreground/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+        >
+          <span>
+            <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Writing / 01–06</span>
+            <span className="mt-1 block font-display text-[2rem] leading-none text-foreground">Engineering notes</span>
+            <span className="mt-1.5 block text-[13px] text-muted-foreground">Six projects, taken apart.</span>
+          </span>
+          <span aria-hidden="true" className="pr-1 text-xl text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground">↗</span>
+        </a>
+
+        <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[13px]">
           {LINKS.map((link) => (
             <a
               key={link.label}
