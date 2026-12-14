@@ -80,7 +80,7 @@ export default function Navbar({ activeId }: { activeId?: string }) {
         <button
           type="button"
           onClick={() => setTheme(isDark ? "light" : "dark")}
-          className="grid size-9 place-items-center text-muted-foreground transition-colors hover:text-foreground"
+          className="grid size-9 shrink-0 items-center justify-items-end pr-0.5 text-muted-foreground transition-colors hover:text-foreground"
           aria-label="Toggle theme"
         >
           <svg width={16} height={16} aria-hidden="true">
