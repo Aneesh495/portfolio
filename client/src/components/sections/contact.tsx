@@ -1,3 +1,4 @@
+import CopyEmailLink from "@/components/fx/copy-email-link";
 import { PageSection } from "@/components/layout/page-shell";
 import { logEvent } from "@/hooks/useGoogleAnalytics";
 import { PROFILE } from "@/lib/content";
@@ -14,9 +15,9 @@ export default function Contact() {
       className="pt-6 pb-16 md:pt-8 md:pb-20"
       headingClassName="mb-5 md:mb-6"
     >
-      <a
-        href={`mailto:${PROFILE.email}`}
-        onClick={() =>
+      <CopyEmailLink
+        label={PROFILE.email}
+        onUse={() =>
           logEvent({
             action: "click_email",
             category: "Contact",
@@ -24,9 +25,7 @@ export default function Contact() {
           })
         }
         className={linkClass}
-      >
-        {PROFILE.email}
-      </a>
+      />
     </PageSection>
   );
 }

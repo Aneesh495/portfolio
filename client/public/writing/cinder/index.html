@@ -7,12 +7,12 @@
 <meta name="description" content="Follow a function call from C source to the field the linker fills.">
 <link rel="canonical" href="https://aneeshkrishna.dev/writing/cinder/">
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
-<script src="/theme.js"></script>
+<script src="/theme.js?v=2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="/portfolio-palette.css">
 <link rel="preload" href="/writing/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/writing/essays.css">
+<link rel="stylesheet" href="/writing/essays.css?v=2">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Instrument+Serif:ital@0;1&amp;family=Inter:wght@400;500;600&amp;display=swap">
 <script src="/writing-prefetch.js" defer></script>
 <script src="/writing/controls.js" defer></script>
@@ -82,7 +82,7 @@ cc -no-pie main.o add.o -o demo
 <p>In the trace, compare <code>01-constant-fold.before.cir</code> with <code>01-constant-fold.after.cir</code>: the multiply becomes a constant ending in <code>2a</code>, hexadecimal for 42. In <code>main.o</code>, look for the <code>R_X86_64_PLT32</code> relocation naming <code>add_one</code>. After linking, the program exits with status 43. The <code>cc</code> command gets two object files and no C source; it’s acting as the linker driver. Cinder implements a documented C17 core, not all of C17. It emits Linux ELF even when built on macOS, where producing the file and running it natively are different claims.</p>
 </div>
 </article></main>
-<footer class="foot"><nav class="essay-neighbors" aria-label="Adjacent essays"><a href="/writing/stratum/" rel="prev"><span class="neighbor-label">Previous</span><span>← 01 Stratum</span></a><a href="/writing/cathode/" rel="next"><span class="neighbor-label">Next</span><span>03 Cathode →</span></a></nav></footer>
+<footer class="foot"><nav class="essay-neighbors" aria-label="Adjacent essays"><a href="/writing/stratum/" rel="prev"><span class="neighbor-label">Previous</span><span>← 01 Stratum</span></a><a href="/writing/cathode/" rel="next"><span class="neighbor-label">Next</span><span>03 Cathode →</span></a></nav><a class="essay-home" href="/">Aneesh Krishna · Portfolio →</a></footer>
 </div>
 </body>
 </html>

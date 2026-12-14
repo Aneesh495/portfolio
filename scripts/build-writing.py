@@ -30,11 +30,11 @@ def shell(title, description, path, content, article=False):
 <meta name="description" content="{h(description)}">
 <link rel="canonical" href="{h(url)}">
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
-<script src="/theme.js"></script>
+<script src="/theme.js?v=2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="/portfolio-palette.css">
-{preload}<link rel="stylesheet" href="/writing/essays.css">
+{preload}<link rel="stylesheet" href="/writing/essays.css?v=2">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Instrument+Serif:ital@0;1&amp;family=Inter:wght@400;500;600&amp;display=swap">
 <script src="/writing-prefetch.js" defer></script>
 <script src="/writing/controls.js" defer></script>
@@ -106,7 +106,7 @@ def build():
 <div class="prose">
 {rendered}</div>
 </article></main>
-<footer class="foot"><nav class="essay-neighbors" aria-label="Adjacent essays">{prev}{following}</nav></footer>"""
+<footer class="foot"><nav class="essay-neighbors" aria-label="Adjacent essays">{prev}{following}</nav><a class="essay-home" href="/">Aneesh Krishna · Portfolio →</a></footer>"""
         target = OUT / slug / "index.html"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(shell(title, description, path, content, article=True), encoding="utf-8")
