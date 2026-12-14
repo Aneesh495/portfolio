@@ -54,5 +54,3 @@ There was a genuine numerical improvement afterward. The first tested encoding o
 The release uses classical evaluation. Its public [strength archive](https://github.com/Aneesh495/caissa/releases/tag/v0.1.0) covers a separate test against Stockfish 19, with the game records and replay instructions. Four of Caissa’s 15 wins over unrestricted Stockfish were on the clock. The [report](https://github.com/Aneesh495/caissa/blob/0cff34274526f2ccb3f5e8c3a70b7f84815f7d94/docs/RELEASE_STRENGTH.md) leaves them in and shows how the estimate changes if you score all four the other way: from about −286 to −346 relative Elo. Neither number is a human chess rating. The difference tells you how much four clock losses in one short match could move a headline.
 
 The next experiment I’d run starts with positions where the two versions choose different moves. Give both the same number of searched positions first, then run the match on a clock. If a model helps at fixed search work but loses its lead at equal time, that’s evidence to look at the cost of evaluation. The existing match can’t tell those cases apart.
-
-[Caissa source on GitHub](https://github.com/Aneesh495/caissa)

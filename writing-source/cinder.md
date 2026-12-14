@@ -86,5 +86,3 @@ cc -no-pie main.o add.o -o demo
 In the trace, compare `01-constant-fold.before.cir` with `01-constant-fold.after.cir`: the multiply becomes a constant ending in `2a`, hexadecimal for 42. In `main.o`, look for the `R_X86_64_PLT32` relocation naming `add_one`. After linking, the program exits with status 43. The `cc` command gets two object files and no C source; it’s acting as the linker driver. Cinder implements a documented C17 core, not all of C17. It emits Linux ELF even when built on macOS, where producing the file and running it natively are different claims.
 
 The useful stopping point in this example is `main.o`. Its call field is intentionally incomplete, while its relocation is already specific enough for an ordinary linker. If the final program is wrong, look at those two things separately: whether the argument made it into the right register and whether the linker patched the right four bytes.
-
-[Browse Cinder on GitHub](https://github.com/Aneesh495/cinder)

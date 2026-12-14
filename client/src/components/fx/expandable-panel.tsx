@@ -20,7 +20,7 @@ export function ExpandIndicator({
   return (
     <span
       className={cn(
-        "inline-block font-mono text-[11px] text-muted-foreground transition-[transform,color] duration-200 group-hover:text-foreground",
+        "inline-block font-mono text-lg leading-none text-foreground/80 transition-[transform,color] duration-200 group-hover:text-foreground",
         open && "rotate-45 text-foreground",
         className
       )}
@@ -79,7 +79,7 @@ export function BulletList({
     >
       {bullets.map((bullet) => (
         <li key={bullet} className="flex gap-2.5">
-          <span className="mt-[9px] h-px w-2.5 shrink-0 bg-border" />
+          <span className="mt-[9px] h-px w-2.5 shrink-0 bg-foreground/55" />
           <span>{bullet}</span>
         </li>
       ))}

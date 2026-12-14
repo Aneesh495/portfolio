@@ -78,5 +78,3 @@ One fresh 1,000-cycle run produced these fields in the stress driver’s JSON:
 ```
 
 The last field is a test limitation, not a passing result. The PTY check and the stress run cover different failures; neither substitutes for a check that actually observes unreaped children.
-
-[Explore Splice on GitHub](https://github.com/Aneesh495/splice)
