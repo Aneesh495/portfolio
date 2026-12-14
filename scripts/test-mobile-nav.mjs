@@ -17,7 +17,7 @@ try {
   await page.goto(origin);
   const header = page.getByRole('banner');
   const menu = header.getByRole('button', { name: /^(Menu|Close menu)$/ });
-  const projects = header.getByRole('link', { name: 'Selected work', exact: true });
+  const projects = header.getByRole('button', { name: 'Selected work', exact: true });
   await menu.press('Enter');
   await projects.waitFor();
   assert.equal(await header.getByRole("link").first().innerText(), "Writing");
@@ -29,7 +29,9 @@ try {
 
   await menu.press('Enter');
   await projects.press('Enter');
-  await page.waitForURL('**/#projects');
+  await page.waitForFunction(() => document.activeElement?.id === 'projects');
+  assert.equal(page.url(), origin + '/');
+  assert.equal(await page.locator('#projects').evaluate(section => section.getBoundingClientRect().top < 150), true);
   assert.equal(await menu.getAttribute('aria-expanded'), 'false', 'a chosen link should close the menu');
   console.log('Verified keyboard opening, Escape dismissal, focus return and navigation to Projects on mobile.');
   const palettePage = await browser.newPage({ viewport: { width: 390, height: 844 } });
@@ -83,6 +85,17 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   assert.equal(await shortcuts.getByRole('link', { name: 'Portfolio', exact: true }).count(), 0);
 
+  for (const [width, expectedTop, expectedBottom] of [[390, 20, 64], [1440, 24, 80]]) {
+    await page.setViewportSize({ width, height: 844 });
+    const gaps = await page.evaluate(() => {
+      const bounds = selector => document.querySelector(selector).getBoundingClientRect();
+      const heading = bounds("#contact h2"), email = bounds("#contact a"), footer = bounds("footer");
+      return [email.top - heading.bottom, footer.top - email.bottom];
+    });
+    assert.ok(Math.abs(gaps[0] - expectedTop) <= 1, "Email should sit close to Contact");
+    assert.ok(Math.abs(gaps[1] - expectedBottom) <= 1, "Contact should breathe before the footer");
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
   const projectsSection = page.locator('#projects');
   assert.deepEqual(await projectsSection.getByRole('heading', { level: 3 }).allTextContents(),
     ['Stratum OS', 'Cinder', 'Cathode', 'Planck', 'Splice', 'Caissa']);
@@ -231,7 +244,16 @@ try {
   await page.waitForFunction(() => document.querySelector("#projects img")?.naturalWidth === 480);
   assert.equal(await page.locator("#projects img").evaluate(img => img.naturalHeight), 360);
   const desktopNav = page.getByRole("navigation", { name: "Primary" });
-  assert.deepEqual(await desktopNav.getByRole("link").allTextContents(), ["Writing", "Experience", "Selected work", "Contact"]);
+  assert.deepEqual(await desktopNav.locator("a, button").allTextContents(), ["Writing", "Experience", "Selected work", "Contact"]);
+  assert.deepEqual(await desktopNav.getByRole("link").allTextContents(), ["Writing"]);
+  const cleanHome = page.url();
+  const historySize = await page.evaluate(() => history.length);
+  for (const [label, id] of [["Experience", "experience"], ["Selected work", "projects"], ["Contact", "contact"]]) {
+    await desktopNav.getByRole("button", { name: label, exact: true }).click();
+    assert.equal(await page.evaluate(() => document.activeElement?.id), id);
+    assert.equal(page.url(), cleanHome);
+    assert.equal(await page.evaluate(() => history.length), historySize);
+  }
   assert.equal(await desktopNav.getByRole("link", { name: "Writing", exact: true }).getAttribute("href"), "/writing/");
   const hit = await cathode.getByRole("button", { name: "Collapse Cathode" }).boundingBox();
   assert.ok(hit && hit.width >= 32 && hit.height >= 32);
@@ -240,7 +262,7 @@ try {
     await document.querySelector("#projects img")?.decode();
     window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
   });
-  await desktopNav.locator('a[href="#contact"][aria-current="location"]').waitFor();
+  await desktopNav.locator('button[aria-controls="contact"][aria-current="location"]').waitFor();
   const backTop = page.getByRole("link", { name: "Back to top ↑" });
   await backTop.click();
   await page.waitForFunction(() => window.scrollY < 4);
