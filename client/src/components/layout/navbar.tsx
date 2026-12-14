@@ -5,9 +5,9 @@ import { useTheme } from "@/components/ui/theme-provider";
 import { cn } from "@/lib/utils";
 
 const NAV = [
+  { id: "writing", href: "/writing/", label: "Writing" },
   { id: "experience", href: "#experience", label: "Experience" },
   { id: "projects", href: "#projects", label: "Selected work" },
-  { id: "writing", href: "/writing/", label: "Writing" },
   { id: "contact", href: "#contact", label: "Contact" },
 ] as const;
 

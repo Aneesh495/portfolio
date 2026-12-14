@@ -20,6 +20,7 @@ try {
   const projects = header.getByRole('link', { name: 'Selected work', exact: true });
   await menu.press('Enter');
   await projects.waitFor();
+  assert.equal(await header.getByRole("link").first().innerText(), "Writing");
   assert.equal(await menu.getAttribute('aria-expanded'), 'true');
   await projects.press('Escape');
   assert.equal(await menu.getAttribute('aria-expanded'), 'false', 'Escape should dismiss the mobile menu');
@@ -130,6 +131,7 @@ try {
   await page.waitForFunction(() => document.querySelector("#projects img")?.naturalWidth === 480);
   assert.equal(await page.locator("#projects img").evaluate(img => img.naturalHeight), 360);
   const desktopNav = page.getByRole("navigation", { name: "Primary" });
+  assert.deepEqual(await desktopNav.getByRole("link").allTextContents(), ["Writing", "Experience", "Selected work", "Contact"]);
   assert.equal(await desktopNav.getByRole("link", { name: "Writing", exact: true }).getAttribute("href"), "/writing/");
   const hit = await cathode.getByRole("button", { name: "Collapse Cathode" }).boundingBox();
   assert.ok(hit && hit.width >= 32 && hit.height >= 32);
