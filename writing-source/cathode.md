@@ -4,7 +4,7 @@ Cathode draws triangles on the CPU, packs their color into a simulated televisio
 
 ---
 
-At 320 × 240, Cathode’s benchmark spends 0.83 milliseconds drawing a scene and 2.13 milliseconds making it look like it came out of a television. The triangles are already finished before most of the work starts.
+On Apple Silicon, Cathode’s benchmark spends 0.83 milliseconds drawing its solids scene at 320 × 240 and 2.13 milliseconds making it look like it came out of a television. The triangles are already finished before most of the work starts.
 
 That split is what makes Cathode interesting to me. It’s a CPU graphics engine for Apple Silicon, with hand-written ARM NEON in places where it helps. It can put full-color animation in a terminal or render to an image without a terminal attached. In between drawing and displaying, it can take a detour through a simulated analog video signal. Bright color can bleed into a neighboring region, and a pixel can keep some of the light left by the previous frame. Those are two different effects, produced in two different places in the pipeline.
 
@@ -38,7 +38,7 @@ The [CRT processing code](https://github.com/Aneesh495/cathode/blob/961b415ee7b4
 
 ## The whole frame gets the last word
 
-For the `solids` scene on Apple Silicon, the repository reports roughly **172 ms** per single-threaded 1440p frame: 21 ms drawing the scene, then 151 ms for the CRT pass. That is one scene at one resolution with the full effect on. Even a hypothetical renderer that drew the triangles instantly would leave almost 90% of the full-frame work on the table. That is the number I’d look at before spending another afternoon tuning matrix multiply.
+For the `solids` scene on Apple Silicon, the repository reports roughly **172 ms** per single-threaded 1440p frame: 21 ms drawing the scene, then 151 ms for the CRT pass. That is one scene at one resolution with the full effect on. Even a hypothetical renderer that drew the triangles instantly would leave almost 90% of the full-frame work on the table. At the smallest benchmark size, 96 × 72, drawing actually takes slightly longer than the CRT pass. The place to spend another afternoon depends on which frame you’re trying to finish.
 
 On Apple Silicon, run `make bench` to compare the kernels and `make test-all` to exercise the engine. The [tests](https://github.com/Aneesh495/cathode/blob/961b415ee7b477eb0d3a3541c53a4c7b9f226baa/docs/TESTING.md) compare NEON against portable references and check deterministic outputs from scenes. To see the result instead, build the project and run:
 

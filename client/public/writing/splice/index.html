@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Move two characters, change where the bytes go | Aneesh Krishna</title>
+<title>Where did the second line go? | Aneesh Krishna</title>
 <meta name="description" content="Splice is a Unix shell built from scratch. The shortest way to see why it was worth building is to take one pipeline apart, then ask what happens when thousands of its children quit.">
 <link rel="canonical" href="https://aneeshkrishna.dev/writing/splice/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/writing/essays.css">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Move two characters, change where the bytes go">
+<meta property="og:title" content="Where did the second line go?">
 <meta property="og:description" content="Splice is a Unix shell built from scratch. The shortest way to see why it was worth building is to take one pipeline apart, then ask what happens when thousands of its children quit.">
 <meta property="og:url" content="https://aneeshkrishna.dev/writing/splice/">
 </head>
@@ -20,12 +20,12 @@
 <main id="main"><article>
 <header class="mast">
 <div class="eyebrow">Splice / Unix</div>
-<h1>Move two characters, change where the bytes go</h1>
+<h1>Where did the second line go?</h1>
 <p class="dek">Splice is a Unix shell built from scratch. The shortest way to see why it was worth building is to take one pipeline apart, then ask what happens when thousands of its children quit.</p>
 <div class="meta"><span>Aneesh Krishna</span><span>4 min read</span><a href="https://github.com/Aneesh495/splice">Source on GitHub ↗</a></div>
 </header>
 <div class="prose">
-<p>In an empty directory, run this twice. On the second run, swap the two redirections:</p>
+<p>Run these two pipelines in an empty directory. They differ only in the order of the redirections:</p>
 <pre class="sh"><code>label=&quot;north wing&quot;
 sh -c &#39;printf &quot;%s\n&quot; &quot;$1&quot;; printf &quot;%s\n&quot; &quot;note&quot; &gt;&amp;2&#39; worker &quot;$label&quot; &gt;run.log 2&gt;&amp;1 | wc -l
 cat run.log

@@ -1,8 +1,8 @@
-# Move two characters, change where the bytes go
+# Where did the second line go?
 
 Splice is a Unix shell built from scratch. The shortest way to see why it was worth building is to take one pipeline apart, then ask what happens when thousands of its children quit.
 
-In an empty directory, run this twice. On the second run, swap the two redirections:
+Run these two pipelines in an empty directory. They differ only in the order of the redirections:
 
 ```sh
 label="north wing"
