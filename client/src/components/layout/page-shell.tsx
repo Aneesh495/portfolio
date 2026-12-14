@@ -28,17 +28,19 @@ export function PageSection({
   title,
   children,
   className,
+  headingClassName,
 }: {
   id: string;
   index: string;
   title: string;
   children: ReactNode;
   className?: string;
+  headingClassName?: string;
 }) {
   return (
-    <section id={id} className={cn("py-12 md:py-16", className)}>
+    <section id={id} tabIndex={-1} className={cn("py-12 md:py-16", className)}>
       <Container>
-        <SectionHeading index={index} title={title} />
+        <SectionHeading index={index} title={title} className={headingClassName} />
         {children}
       </Container>
     </section>

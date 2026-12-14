@@ -3,6 +3,7 @@
   const index = "/writing/";
   const path = location.pathname;
   const onHome = path === "/";
+  const onIndex = path === index;
   if (!onHome && !path.startsWith(index)) return;
 
   // Do not spend the visitor's data budget or start a chain from a hidden prerender.
@@ -15,6 +16,7 @@
   const articleSelector = 'a[href^="/writing/"]:not([href="/writing/"]):not([target="_blank"]):not([download])';
 
   const warm = () => {
+    if (document.visibilityState !== "visible") return;
     if (HTMLScriptElement.supports?.("speculationrules")) {
       const moderate = {
         source: "document",
@@ -23,9 +25,15 @@
       };
       const neighbors = !onHome && path !== index
         ? [...document.querySelectorAll(".essay-neighbors a")].map(a => a.getAttribute("href")) : [];
-      const immediate = onHome ? [index] : articleLinks.length ? articleLinks : neighbors;
+      const immediate = onHome ? [index] : onIndex ? ["/", ...articleLinks] : [index, ...neighbors];
+      const writingIntent = onHome ? 'a[href="/writing/"]'
+        : onIndex ? ".essay-list a" : ".essay-neighbors a, .site-nav a";
       const rules = {
         prefetch: [{ source: "list", urls: immediate }, ...(onHome ? [moderate] : [])],
+        // Render only likely writing destinations. Never prerender the homepage.
+        prerender: [{
+          source: "document", where: { selector_matches: writingIntent }, eagerness: "moderate",
+        }],
       };
       const script = document.createElement("script");
       script.type = "speculationrules";
@@ -44,7 +52,8 @@
       hint.href = href;
       document.head.append(hint);
     };
-    if (onHome) prefetch(index);
+    if (onIndex) prefetch("/");
+    else prefetch(index);
     for (const href of articleLinks) prefetch(href);
     if (!onHome && path !== index) {
       for (const link of document.querySelectorAll(".essay-neighbors a")) prefetch(link.getAttribute("href"));
@@ -59,10 +68,16 @@
     }
   };
 
-  const afterFirstLoad = () => {
-    if (document.prerendering) document.addEventListener("prerenderingchange", warm, { once: true });
-    else warm();
+  const schedule = () => {
+    if (document.prerendering) {
+      document.addEventListener("prerenderingchange", schedule, { once: true });
+    } else if (document.visibilityState !== "visible") {
+      document.addEventListener("visibilitychange", schedule, { once: true });
+    } else if (window.requestIdleCallback) {
+      requestIdleCallback(warm, { timeout: 900 });
+    } else {
+      setTimeout(warm, 100);
+    }
   };
-  if (document.readyState === "complete") afterFirstLoad();
-  else addEventListener("load", afterFirstLoad, { once: true });
+  schedule();
 })();
