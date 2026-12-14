@@ -13,25 +13,19 @@ export default function Contact() {
       title="Contact"
       className="pt-6 pb-10 md:pt-8 md:pb-12"
     >
-      <p className="max-w-md text-[17px] leading-relaxed text-muted-foreground">
-        Open to talking systems.
-      </p>
-
-      <div className="mt-6 space-y-3">
-        <a
-          href={`mailto:${PROFILE.email}`}
-          onClick={() =>
-            logEvent({
-              action: "click_email",
-              category: "Contact",
-              label: "Email",
-            })
-          }
-          className={linkClass}
-        >
-          {PROFILE.email}
-        </a>
-      </div>
+      <a
+        href={`mailto:${PROFILE.email}`}
+        onClick={() =>
+          logEvent({
+            action: "click_email",
+            category: "Contact",
+            label: "Email",
+          })
+        }
+        className={linkClass}
+      >
+        {PROFILE.email}
+      </a>
     </PageSection>
   );
 }
