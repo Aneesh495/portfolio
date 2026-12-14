@@ -19,7 +19,7 @@ def h(value):
 def shell(title, description, path, content, article=False):
     url = ORIGIN + path
     og_type = "article" if article else "website"
-    index_link = '<a href="/writing/">All essays</a>' if article else ""
+    back_href, back_label = ("/writing/", "All essays") if article else ("/", "Aneesh Krishna")
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -45,7 +45,7 @@ def shell(title, description, path, content, article=False):
 <body>
 <a href="#main" class="skip">Skip to content</a>
 <div class="wrap">
-<nav class="site-nav" aria-label="Primary"><a href="/">← Aneesh Krishna</a><div class="nav-tools">{index_link}<button type="button" data-theme-toggle hidden><svg width="16" height="16" aria-hidden="true"><use href="/theme-icons.svg#sun"></use></svg></button></div></nav>
+<nav class="site-nav" aria-label="Primary"><a href="{back_href}">← {back_label}</a><div class="nav-tools"><button type="button" data-theme-toggle hidden><svg width="16" height="16" aria-hidden="true"><use href="/theme-icons.svg#sun"></use></svg></button></div></nav>
 {content}
 </div>
 </body>

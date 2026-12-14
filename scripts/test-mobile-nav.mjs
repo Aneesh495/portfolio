@@ -124,7 +124,9 @@ try {
   await page.reload();
   await page.getByRole("button", { name: "Dark mode", exact: true }).waitFor();
   assert.equal(await page.getByRole("button", { name: "Dark mode", exact: true }).locator("use").getAttribute("href"), "/theme-icons.svg#moon");
-  assert.equal(await page.getByRole("link", { name: "All essays", exact: true }).count(), 0);
+  const indexNav = page.locator(".site-nav");
+  assert.deepEqual(await indexNav.getByRole("link").allTextContents(), ["← Aneesh Krishna"]);
+  assert.equal(await indexNav.getByRole("link").getAttribute("href"), "/");
   assert.ok((await page.locator(".essay-list .eyebrow").first().innerText()).includes("·"));
   const titles = await page.locator(".essay-list .row-title").allTextContents();
   const slugs = ["stratum", "cinder", "cathode", "planck", "splice", "caissa"];
@@ -173,10 +175,18 @@ try {
     assert.equal(await page.locator(".essay-neighbors [rel=prev]").count(), i > 0 ? 1 : 0);
     assert.equal(await page.locator(".essay-neighbors [rel=next]").count(), i < slugs.length - 1 ? 1 : 0);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    const essayNav = page.locator(".site-nav");
+    assert.deepEqual(await essayNav.getByRole("link").allTextContents(), ["← All essays"]);
+    assert.equal(await essayNav.locator(":scope > a").getAttribute("href"), "/writing/");
+    assert.equal(await essayNav.locator(".nav-tools").getByRole("link").count(), 0);
+    assert.equal(await essayNav.locator(".nav-tools").getByRole("button").count(), 1);
     await auditLinks();
   }
 
-  await page.getByRole("link", { name: /Aneesh Krishna/ }).click();
+  await page.getByRole("link", { name: "← All essays", exact: true }).press("Enter");
+  await page.waitForURL("**/writing/");
+  assert.equal(await page.locator(".essay-list a").count(), 6);
+  await page.getByRole("link", { name: "← Aneesh Krishna", exact: true }).click();
   await page.getByRole("button", { name: "Toggle theme" }).waitFor();
   assert.equal(await page.getByRole("button", { name: "Toggle theme" }).locator("use").getAttribute("href"), "/theme-icons.svg#sun");
   assert.equal(await page.evaluate(() => document.documentElement.classList.contains("dark")), true);
@@ -217,7 +227,11 @@ try {
   assert.equal(await desktopNav.getByRole("link", { name: "Writing", exact: true }).getAttribute("href"), "/writing/");
   const hit = await cathode.getByRole("button", { name: "Collapse Cathode" }).boundingBox();
   assert.ok(hit && hit.width >= 32 && hit.height >= 32);
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await document.querySelector("#projects img")?.decode();
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
+  });
   await desktopNav.locator('a[href="#contact"][aria-current="location"]').waitFor();
   const backTop = page.getByRole("link", { name: "Back to top ↑" });
   await backTop.click();
