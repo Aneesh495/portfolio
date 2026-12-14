@@ -11,7 +11,8 @@ export default function Contact() {
       id="contact"
       index="03"
       title="Contact"
-      className="pt-6 pb-10 md:pt-8 md:pb-12"
+      className="pt-6 pb-16 md:pt-8 md:pb-20"
+      headingClassName="mb-5 md:mb-6"
     >
       <a
         href={`mailto:${PROFILE.email}`}

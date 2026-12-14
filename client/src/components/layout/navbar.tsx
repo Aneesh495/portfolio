@@ -4,12 +4,43 @@ import { Container } from "@/components/layout/page-shell";
 import { useTheme } from "@/components/ui/theme-provider";
 import { cn } from "@/lib/utils";
 
-const NAV = [
-  { id: "writing", href: "/writing/", label: "Writing" },
-  { id: "experience", href: "#experience", label: "Experience" },
-  { id: "projects", href: "#projects", label: "Selected work" },
-  { id: "contact", href: "#contact", label: "Contact" },
+const SECTIONS = [
+  { id: "experience", label: "Experience" },
+  { id: "projects", label: "Selected work" },
+  { id: "contact", label: "Contact" },
 ] as const;
+
+function NavItems({ activeId, onNavigate, mobile }: {
+  activeId?: string;
+  onNavigate?: () => void;
+  mobile?: boolean;
+}) {
+  const itemClass = cn("text-left transition-colors hover:text-foreground", mobile ? "text-sm" : "text-[13px]");
+
+  return (
+    <>
+      <a href="/writing/" className={cn(itemClass, "text-muted-foreground")} onClick={onNavigate}>Writing</a>
+      {SECTIONS.map(({ id, label }) => (
+        <button
+          key={id}
+          type="button"
+          aria-controls={id}
+          aria-current={activeId === id ? "location" : undefined}
+          className={cn(itemClass, activeId === id ? "text-foreground" : "text-muted-foreground")}
+          onClick={() => {
+            onNavigate?.();
+            const section = document.getElementById(id);
+            if (!section) return;
+            section.focus({ preventScroll: true });
+            section.scrollIntoView({ behavior: "instant" });
+          }}
+        >
+          {label}
+        </button>
+      ))}
+    </>
+  );
+}
 
 export default function Navbar({ activeId }: { activeId?: string }) {
   const { theme, setTheme } = useTheme();
@@ -48,22 +79,7 @@ export default function Navbar({ activeId }: { activeId?: string }) {
     >
       <Container className="flex h-16 items-center justify-between">
         <nav className="hidden items-center gap-7 md:flex" aria-label="Primary">
-          {NAV.map((item) => {
-            const active = activeId === item.id;
-            return (
-              <a
-                key={item.href}
-                href={item.href}
-                aria-current={active ? "location" : undefined}
-                className={cn(
-                  "text-[13px] transition-colors hover:text-foreground",
-                  active ? "text-foreground" : "text-muted-foreground"
-                )}
-              >
-                {item.label}
-              </a>
-            );
-          })}
+          <NavItems activeId={activeId} />
         </nav>
 
         <button
@@ -92,22 +108,7 @@ export default function Navbar({ activeId }: { activeId?: string }) {
       {open && (
         <div className="border-t border-border bg-background md:hidden">
           <Container className="flex flex-col gap-2.5 py-3.5">
-            {NAV.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                aria-current={activeId === item.id ? "location" : undefined}
-                className={cn(
-                  "text-sm transition-colors",
-                  activeId === item.id
-                    ? "text-foreground"
-                    : "text-muted-foreground"
-                )}
-                onClick={() => setOpen(false)}
-              >
-                {item.label}
-              </a>
-            ))}
+            <NavItems activeId={activeId} mobile onNavigate={() => setOpen(false)} />
           </Container>
         </div>
       )}
