@@ -110,7 +110,7 @@ try {
   assert.equal(await copyControl.locator("use").getAttribute("href"), "/writing/code-icons.svg#check");
   const codeBounds = await page.locator(".prose pre").first().boundingBox();
   const iconBounds = await copyControl.boundingBox();
-  assert.ok(iconBounds && codeBounds && iconBounds.x + iconBounds.width <= codeBounds.x);
+  assert.ok(iconBounds && codeBounds && iconBounds.x >= codeBounds.x + codeBounds.width && iconBounds.y - codeBounds.y <= 6);
   const topPadding = await page.locator(".prose pre").first().evaluate(el => parseFloat(getComputedStyle(el).paddingTop));
   assert.ok(topPadding <= 16, "copy control must not make room with a tall top band");
 
