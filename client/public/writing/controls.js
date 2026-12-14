@@ -45,11 +45,16 @@ for (const code of document.querySelectorAll(".prose pre > code")) {
   const status = document.createElement("span");
   status.setAttribute("role", "status");
   status.className = "copy-status";
+  const feedback = document.createElement("span");
+  feedback.className = "copy-feedback";
+  feedback.textContent = "Copy failed";
+  feedback.setAttribute("aria-hidden", "true");
+  feedback.hidden = true;
   const overflow = document.createElement("span");
   overflow.className = "code-overflow";
   overflow.setAttribute("aria-hidden", "true");
   overflow.hidden = true;
-  frame.prepend(status, copy, overflow);
+  frame.prepend(status, feedback, copy, overflow);
   const updateOverflow = () => {
     const max = pre.scrollWidth - pre.clientWidth;
     const scrollable = max > 1;
@@ -76,6 +81,7 @@ for (const code of document.querySelectorAll(".prose pre > code")) {
   copy.addEventListener("click", async () => {
     clearTimeout(reset);
     status.textContent = "";
+    feedback.hidden = true;
     try {
       await navigator.clipboard.writeText(code.textContent);
       status.textContent = "Code copied.";
@@ -88,7 +94,12 @@ for (const code of document.querySelectorAll(".prose pre > code")) {
       selection?.addRange(range);
       status.textContent = "Could not copy automatically. Code selected for manual copy.";
       copy.title = "Code selected for manual copy";
+      feedback.hidden = false;
     }
-    reset = setTimeout(() => { setGlyph("copy"); copy.title = "Copy code"; }, 1800);
+    reset = setTimeout(() => {
+      setGlyph("copy");
+      copy.title = "Copy code";
+      feedback.hidden = true;
+    }, 1800);
   });
 }
