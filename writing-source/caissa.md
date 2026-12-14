@@ -1,10 +1,10 @@
 # The chess engine that benched its neural net
 
-**Caissa’s neural evaluator learned from 229,582 self-play games. It also lost the match that would have made it the default.**
+Caissa collected 229,582 self-play games to train a neural evaluator. The finished model still lost to the original in a 4,000-game test.
 
 You can turn on a trained neural evaluator in Caissa, my chess engine. I ship it turned off.
 
-The model hadn’t failed to learn. It got better at predicting outcomes from positions it hadn’t trained on, and it ran inside the same C++ engine that generated the data. Then it played 4,000 games against the original evaluator: 1,274 wins, 746 draws, 1,980 losses. The numbers were good enough to settle what to ship. They weren’t enough to settle why it lost.
+The model hadn’t failed to learn. It did better on held-out positions, where the target combines what happened in the game with what the classical engine predicted. It also ran inside the same C++ engine that generated the data. Then it played 4,000 games against the original evaluator: 1,274 wins, 746 draws, 1,980 losses. The numbers were good enough to settle what to ship. They weren’t enough to settle why it lost.
 
 ## What a number does inside a chess engine
 
@@ -16,7 +16,7 @@ The [search](https://github.com/Aneesh495/caissa/blob/0cff34274526f2ccb3f5e8c3a7
 
 ## Teach it a correction
 
-The training setup gives the network two targets: how an original self-play game ended, and what Caissa’s classical search thought of the position when given 2,000 nodes per move. Stockfish supplied neither the training moves nor the labels. It was an opponent in a separate experiment.
+The training setup gives the network two targets: how an original self-play game ended, and what Caissa’s classical search thought of the position when given 2,000 nodes per move. The full collection held 229,582 games; the [training split](https://github.com/Aneesh495/caissa/blob/0cff34274526f2ccb3f5e8c3a70b7f84815f7d94/results/full-data-2026-10-25/README.md) used 10,578,434 distinct inputs, with validation and test examples held apart. Stockfish supplied neither the training moves nor the labels. It was an opponent in a separate experiment.
 
 Caissa keeps its classical score and lets the model make a small correction. That sets up a testable question: does this correction help the existing engine choose moves?
 
@@ -26,11 +26,11 @@ At search speed, the price of one prediction matters. If a knight goes from g1 t
 
 A prediction test is tidy: you have a fixed set of positions and labels. A chess match is messier. Engines can get lucky with openings. A slow evaluator can use up time that would otherwise buy another layer of search. And a model can improve its average prediction while making a few close move choices worse. Those close choices are the ones the engine actually has to make.
 
-The arena plays both colors from each opening, to avoid confusing a good starting position with a good evaluator. The comparison that drove the release decision gave both sides the same time per move. You can check the headline result with a calculator: add half the 746 draws to the 1,274 wins, then divide by 4,000. That’s **41.175%**, or about **62 Elo below classical** in this matchup. The recorded interval was about 53 to 71 Elo below, resampling opening groups together rather than pretending each game was unrelated to the others. There were no crashes, illegal moves or time forfeits to explain the deficit.
+The arena plays both colors from each opening, to avoid confusing a good starting position with a good evaluator. In the main test, both sides got 100 milliseconds per move, and the neural side assigned the model a 10% share of the score. You can check the headline result with a calculator: add half the 746 draws to the 1,274 wins, then divide by 4,000. That’s **41.175%**, or about **62 Elo below classical** in this matchup. The recorded interval was about 53 to 71 Elo below, resampling opening groups together rather than pretending each game was unrelated to the others. There were no crashes, illegal moves or time forfeits to explain the deficit.
 
 A separate verifier reconstructed the games and checked the recorded moves, suggested lines, budget requests and terminal decisions. It also recomputed the result. The [experiment record](https://github.com/Aneesh495/caissa/blob/0cff34274526f2ccb3f5e8c3a70b7f84815f7d94/results/full-neural-v3-2026-10-25/README.md) records the failed target. Some older bulk evidence is [no longer available](https://github.com/Aneesh495/caissa/blob/0cff34274526f2ccb3f5e8c3a70b7f84815f7d94/docs/ARTIFACT_RETENTION.md), so the surviving receipt isn’t a promise that you can reconstruct that historical campaign from a fresh clone today.
 
-There was a genuine numerical improvement afterward. The first tested encoding of the selected model missed its error limit. A higher-precision encoding of the same checkpoint passed a fresh 100,000-position probe. That belongs in the [model card](https://github.com/Aneesh495/caissa/blob/0cff34274526f2ccb3f5e8c3a70b7f84815f7d94/docs/MODEL_CARD.md). It doesn’t change the engine that played those 4,000 games, and the later match still gave no evidence of a gain. I’d want to give both sides the same number of searched positions in one test and the same time in another. Fixed work makes it easier to see what the scores themselves change. The clock tells you if that change was worth paying for.
+There was a genuine numerical improvement afterward. The first tested encoding of the selected model missed its error limit. A higher-precision encoding of the same checkpoint passed a fresh 100,000-position probe. That belongs in the [model card](https://github.com/Aneesh495/caissa/blob/0cff34274526f2ccb3f5e8c3a70b7f84815f7d94/docs/MODEL_CARD.md). It doesn’t change the engine that played those 4,000 games, and the [later match](https://github.com/Aneesh495/caissa/blob/0cff34274526f2ccb3f5e8c3a70b7f84815f7d94/docs/STRENGTH_V4.md) still gave no evidence of a gain. Classical led by roughly 64 Elo over the 3,997 games that finished. Three hit the move limit, so the full run didn’t clear the verification gate. I’d want to give both sides the same number of searched positions in one test and the same time in another. Fixed work makes it easier to see what the scores themselves change. The clock tells you if that change was worth paying for.
 
 ## The version you actually download
 

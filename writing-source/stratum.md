@@ -28,17 +28,32 @@ A disk operation that changes several blocks can get interrupted halfway through
 
 [StrataFS's journal](https://github.com/Aneesh495/stratum/blob/1f23e6810cbc2a21f826fb485e7f390e9593ce92/kernel/fs/journal.c#L252-L318) writes down the planned changes and flushes them, then writes and flushes a commit record. There's another step that's easy to miss: publishing the range the recovery code should replay. Only after that publication does it update the blocks at their normal disk addresses. If the machine stops before publication, the old state is still there. If it stops afterward, recovery can finish the published work. When the disk can't confirm a flush, StrataFS refuses further mutations until remount rather than burying an uncertain transaction under newer writes.
 
-You can read that sequence and nod along. It's more convincing to stop the machine. The [crash campaign](https://github.com/Aneesh495/stratum/blob/1f23e6810cbc2a21f826fb485e7f390e9593ce92/scripts/test_wal_crash.py) stops QEMU at ten named stages and reboots the same disk. It expects the old record before publication and the new one afterward, and checks whether recovery actually replayed the journal when it should have. A crash immediately after the commit record is flushed is still on the old side of that test. The commit record and publication are two different events.
+You can read that sequence and nod along. It's more convincing to stop the machine. The [crash campaign](https://github.com/Aneesh495/stratum/blob/1f23e6810cbc2a21f826fb485e7f390e9593ce92/scripts/test_wal_crash.py) stops QEMU at ten named stages and reboots the same disk. The original line has to survive every restart. The appended line may appear only after publication, and the test checks when recovery actually replayed the journal. A crash immediately after the commit record is flushed is still on the old side of that test. The commit record and publication are two different events.
 
 ## Try the promise
 
-With the [source quickstart](https://github.com/Aneesh495/stratum/blob/1f23e6810cbc2a21f826fb485e7f390e9593ce92/README.md), start `make run LEDGER_PORT=9090` and enter `ledgerd` at the guest prompt. From the host, send:
+Follow the [source quickstart](https://github.com/Aneesh495/stratum/blob/1f23e6810cbc2a21f826fb485e7f390e9593ce92/README.md), then start the VM with an explicit data disk:
 
 ```sh
-printf 'APPEND demo hello\n' | nc 127.0.0.1 9090
-printf 'GET demo\n' | nc 127.0.0.1 9090
+make run LEDGER_PORT=9090 STATE_DISK=var/article-ledger.img
 ```
 
-Restart the guest with the same data disk, start the service again and repeat the second command. You can also repeat the append: the same ID and value succeed, but the same ID with a different value returns an error. That distinction matters if the guest saves a record but the reply never reaches you. You shouldn't have to guess whether retrying will create another record. With a replica configured, the [service](https://github.com/Aneesh495/stratum/blob/1f23e6810cbc2a21f826fb485e7f390e9593ce92/user/apps/ledgerd.c#L151-L188) waits for the peer's durable reply before it reports success to the client.
+At the guest prompt, enter `ledgerd` and wait for it to report that it’s listening. From the host, Python can send the same two requests as the [automated smoke test](https://github.com/Aneesh495/stratum/blob/1f23e6810cbc2a21f826fb485e7f390e9593ce92/scripts/test_ledger.py). Close the writing half of the socket after sending each line so the service knows the request is complete:
+
+```python
+from socket import create_connection, SHUT_WR
+
+def ask(command):
+    with create_connection(("127.0.0.1", 9090), timeout=5) as conn:
+        conn.sendall((command + "\n").encode())
+        conn.shutdown(SHUT_WR)
+        with conn.makefile("rb") as reply:
+            return reply.readline(257).decode().strip()
+
+print(ask("APPEND demo hello"))  # OK durable
+print(ask("GET demo"))           # OK hello
+```
+
+Quit QEMU with Ctrl+A, then X. Run the same make command and start `ledgerd` again. Repeat only the `GET`: it should still return `OK hello`. The [pinned hosted smoke run](https://github.com/Aneesh495/stratum/actions/runs/49090358088) exercised that reboot path. You can also repeat the append: the same ID and value succeed, but the same ID with a different value returns an error. That distinction matters if the guest saves a record but the reply never reaches you. You shouldn't have to guess whether retrying will create another record. With a replica configured, the [service](https://github.com/Aneesh495/stratum/blob/1f23e6810cbc2a21f826fb485e7f390e9593ce92/user/apps/ledgerd.c#L151-L188) waits for the peer's durable reply before it reports success to the client.
 
 The supported target is QEMU on x86-64 with virtual devices. Killing a VM mid-write doesn't establish what an arbitrary physical drive does during a power cut. It does give this project a concrete claim worth testing: on its supported machine, one short reply ties together firmware handoff, user-mode execution, networking, and storage recovery. You can read the reply in one second and spend an afternoon finding out what makes it true.
