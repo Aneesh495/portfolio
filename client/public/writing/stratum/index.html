@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What does it take for an operating system to say “saved”? | Aneesh Krishna</title>
+<meta name="description" content="Inside Stratum, from the last call to the firmware to the first record that survives a reboot.">
+<link rel="canonical" href="https://aneeshkrishna.dev/writing/stratum/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/writing/essays.css">
+<meta property="og:type" content="article">
+<meta property="og:title" content="What does it take for an operating system to say “saved”?">
+<meta property="og:description" content="Inside Stratum, from the last call to the firmware to the first record that survives a reboot.">
+<meta property="og:url" content="https://aneeshkrishna.dev/writing/stratum/">
+</head>
+<body>
+<a href="#main" class="skip">Skip to content</a>
+<div class="wrap">
+<nav class="site-nav" aria-label="Primary"><a href="/">← Aneesh Krishna</a><a href="/writing/">All essays</a></nav>
+<main id="main"><article>
+<header class="mast">
+<div class="eyebrow">Stratum / Operating systems</div>
+<h1>What does it take for an operating system to say “saved”?</h1>
+<p class="dek">Inside Stratum, from the last call to the firmware to the first record that survives a reboot.</p>
+<div class="meta"><span>Aneesh Krishna</span><span>5 min read</span><a href="https://github.com/Aneesh495/stratum">Source on GitHub ↗</a></div>
+</header>
+<div class="prose">
+<p>Ask Stratum to save a record over the network and it can answer <code>OK durable</code>. That is a deliberately demanding word. “Received” would only mean the bytes made it to the program. “Written” might mean the program handed them to the kernel. “Durable” is a claim about a future boot: if the machine stops right after you see that reply, you should still be able to get the record back.</p>
+<p>Stratum is an x86-64 operating system I built with its own bootloader, scheduler, filesystem and network stack. A tiny record service makes a better tour of it than a list of those parts. Follow one request and you find the same question at every boundary: who owns this now, and what has to happen before the next layer can rely on it?</p>
+<h2 id="the-firmware-gets-one-last-call">The firmware gets one last call</h2>
+<p>Before Stratum owns the machine, its loader runs as a UEFI application. It loads the kernel and the initial archive of files the kernel needs to start up. It also asks the firmware for a memory map: an inventory of which physical addresses are usable and which already belong to something.</p>
+<p>The firmware gives that map a key. If the map changes, the key goes stale. Even an allocation made by the loader can change the map, so you can’t take a snapshot early and assume it will still be good when you leave. Stratum’s <a href="https://github.com/Aneesh495/stratum/blob/1f23e6810cbc2a21f826fb485e7f390e9593ce92/boot/uefi/main.c#L320-L426">loader</a> sets up memory before the final handoff and, when the key is rejected, takes another map and retries. After a successful exit, it stops asking the firmware’s boot services for help.</p>
+<p>The kernel still <a href="https://github.com/Aneesh495/stratum/blob/1f23e6810cbc2a21f826fb485e7f390e9593ce92/kernel/core/boot_check.c#L13-L77">checks what it was handed</a>. For example, it rejects a region marked usable if that region overlaps the kernel or the initial file archive. Otherwise the memory allocator might hand out a page the system is already using, and you’d be debugging whatever got overwritten later. A serial error at boot is a much better deal.</p>
+<h2 id="the-prompt-is-a-program-not-a-print-statement">The prompt is a program, not a print statement</h2>
+<p>The kernel mounts that initial archive and loads a program called init into its own address space. <a href="https://github.com/Aneesh495/stratum/blob/1f23e6810cbc2a21f826fb485e7f390e9593ce92/user/apps/init.c#L43-L74">Init starts the shell</a>. The shell runs with ordinary user privileges. When it needs to read a file or write to the terminal, it asks the kernel to do it. By the time the prompt appears, the system has done more than print a string from privileged code: it has loaded and run a separate program and serviced its requests.</p>
+<p>Running several programs makes the word “ownership” more literal. On a timer interrupt the <a href="https://github.com/Aneesh495/stratum/blob/1f23e6810cbc2a21f826fb485e7f390e9593ce92/kernel/sched/sched.c">scheduler</a> can replace the running thread with another. Threads can move between CPUs, but an idle CPU may take only a ready, unpinned thread that is already off its old CPU. And a thread that has exited can’t free the kernel stack it is still standing on. The incoming context finishes the switch before that memory can be reclaimed. Free that stack too early and you pull away the memory the cleanup code is still using.</p>
+<p>That same discipline matters when nobody has anything to run. A pipe reader with no bytes to read goes to sleep. It must put itself on the waiting list <em>before</em> letting go of the lock that protects the pipe. Get the order wrong and a writer can put data in the pipe, look for someone to wake, find no one, and leave. The reader then goes to sleep beside a perfectly good pile of bytes. The <a href="https://github.com/Aneesh495/stratum/blob/1f23e6810cbc2a21f826fb485e7f390e9593ce92/docs/WALKTHROUGHS.md#blocking-pipe-transfer">pipe and scheduler code</a> close that gap.</p>
+<h2 id="the-disk-has-a-point-of-no-return">The disk has a point of no return</h2>
+<p>A disk operation that changes several blocks can get interrupted halfway through. Think of replacing a file by writing a temporary copy and renaming it over the old one. The application can flush the temporary file first, but the rename still changes filesystem bookkeeping. If only half that bookkeeping makes it to disk, rebooting leaves you with something worse than either complete version.</p>
+<p><a href="https://github.com/Aneesh495/stratum/blob/1f23e6810cbc2a21f826fb485e7f390e9593ce92/kernel/fs/journal.c#L252-L318">StrataFS’s journal</a> writes down the planned changes and flushes them, then writes and flushes a commit record. There’s another step that’s easy to miss: publishing the range the recovery code should replay. Only after that publication does it update the blocks at their normal disk addresses. If the machine stops before publication, the old state is still there. If it stops afterward, recovery can finish the published work. When the disk can’t confirm a flush, StrataFS refuses further mutations until remount rather than burying an uncertain transaction under newer writes.</p>
+<p>You can read that sequence and nod along. It’s more convincing to stop the machine. The <a href="https://github.com/Aneesh495/stratum/blob/1f23e6810cbc2a21f826fb485e7f390e9593ce92/scripts/test_wal_crash.py">crash campaign</a> stops QEMU at ten named stages and reboots the same disk. The original line has to survive every restart. The appended line may appear only after publication, and the test checks when recovery actually replayed the journal. A crash immediately after the commit record is flushed is still on the old side of that test. The commit record and publication are two different events.</p>
+<h2 id="try-the-promise">Try the promise</h2>
+<p>Follow the <a href="https://github.com/Aneesh495/stratum/blob/1f23e6810cbc2a21f826fb485e7f390e9593ce92/README.md">source quickstart</a>, then start the VM with an explicit data disk:</p>
+<pre class="sh"><code>make run LEDGER_PORT=9090 STATE_DISK=var/article-ledger.img</code></pre>
+<p>At the guest prompt, enter <code>ledgerd</code> and wait for it to report that it’s listening. From the host, Python can send the same two requests as the <a href="https://github.com/Aneesh495/stratum/blob/1f23e6810cbc2a21f826fb485e7f390e9593ce92/scripts/test_ledger.py">automated smoke test</a>. Close the writing half of the socket after sending each line so the service knows the request is complete:</p>
+<pre class="python"><code>from socket import create_connection, SHUT_WR
+
+def ask(command):
+    with create_connection((&quot;127.0.0.1&quot;, 9090), timeout=5) as conn:
+        conn.sendall((command + &quot;\n&quot;).encode())
+        conn.shutdown(SHUT_WR)
+        with conn.makefile(&quot;rb&quot;) as reply:
+            return reply.readline(257).decode().strip()
+
+print(ask(&quot;APPEND demo hello&quot;))  # OK durable
+print(ask(&quot;GET demo&quot;))           # OK hello</code></pre>
+<p>Quit QEMU with Ctrl+A, then X. Run the same make command and start <code>ledgerd</code> again. Repeat only the <code>GET</code>: it should still return <code>OK hello</code>. The <a href="https://github.com/Aneesh495/stratum/actions/runs/49090358088">pinned hosted smoke run</a> exercised that reboot path. You can also repeat the append: the same ID and value succeed, but the same ID with a different value returns an error. That distinction matters if the guest saves a record but the reply never reaches you. You shouldn’t have to guess whether retrying will create another record. With a replica configured, the <a href="https://github.com/Aneesh495/stratum/blob/1f23e6810cbc2a21f826fb485e7f390e9593ce92/user/apps/ledgerd.c#L151-L188">service</a> waits for the peer’s durable reply before it reports success to the client.</p>
+<p>The supported target is QEMU on x86-64 with virtual devices. Killing a VM mid-write doesn’t establish what an arbitrary physical drive does during a power cut. It does give this project a concrete claim worth testing: on its supported machine, one short reply ties together firmware handoff, user-mode execution, networking, and storage recovery. You can read the reply in one second and spend an afternoon finding out what makes it true.</p>
+</div>
+</article></main>
+<footer class="foot"><a href="/writing/">← All engineering essays</a></footer>
+</div>
+</body>
+</html>

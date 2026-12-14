@@ -1,0 +1,8 @@
+[
+  { "slug": "stratum", "project": "Stratum", "field": "Operating systems" },
+  { "slug": "cinder", "project": "Cinder", "field": "Compilers" },
+  { "slug": "cathode", "project": "Cathode", "field": "Graphics" },
+  { "slug": "planck", "project": "Planck", "field": "Assembly" },
+  { "slug": "splice", "project": "Splice", "field": "Unix" },
+  { "slug": "caissa", "project": "Caissa", "field": "Chess" }
+]

@@ -1,0 +1,62 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap');
+
+:root {
+  color-scheme: dark;
+  --paper: #171714;
+  --ink: #f3efe7;
+  --muted: #bdb6aa;
+  --line: #47433c;
+  --panel: #24221e;
+  --link: #e5c194;
+  --serif: "Instrument Serif", Georgia, serif;
+  --sans: Inter, system-ui, sans-serif;
+  --mono: "IBM Plex Mono", monospace;
+}
+@media (prefers-color-scheme: light) {
+  :root { color-scheme: light; --paper: #f8f6f0; --ink: #232019; --muted: #585248; --line: #cec6b9; --panel: #efebe2; --link: #684219; }
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.75 var(--sans); }
+.wrap { width: min(100% - 3rem, 47rem); margin-inline: auto; }
+.site-nav { display: flex; justify-content: space-between; gap: 1rem; padding-block: 1.25rem; border-bottom: 1px solid var(--line); font: .78rem/1.5 var(--mono); }
+a { color: var(--link); text-underline-offset: .23em; }
+a:hover { text-decoration-thickness: .13em; }
+a:focus-visible { outline: 2px solid var(--link); outline-offset: .26rem; border-radius: 2px; }
+.site-nav a { color: inherit; }
+.mast { padding-block: clamp(2.75rem, 8vw, 5.5rem) 2.25rem; }
+.eyebrow, .meta, .slot { font: .75rem/1.5 var(--mono); color: var(--muted); }
+.eyebrow { text-transform: uppercase; letter-spacing: .14em; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.02; text-wrap: balance; }
+h1 { font-size: clamp(3.25rem, 9vw, 6.5rem); letter-spacing: -.03em; margin: .5rem 0 1rem; }
+.dek { font-size: clamp(1.08rem, 2.5vw, 1.25rem); line-height: 1.55; max-width: 39rem; color: var(--muted); margin: 0 0 1.35rem; }
+.meta { display: flex; gap: .65rem 1.1rem; flex-wrap: wrap; }
+.prose { font-size: clamp(1rem, 1.7vw, 1.1rem); overflow-wrap: anywhere; }
+.prose h2 { margin: 2.15em 0 .45em; font-size: clamp(2rem, 5vw, 3.1rem); }
+.prose h3 { margin: 1.8em 0 .5em; font-size: 1.7rem; }
+.prose p { margin: 0 0 1.15em; }
+.prose li + li { margin-top: .4em; }
+.prose pre { padding: 1rem; overflow-x: auto; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: .35rem; }
+.prose code { font: .85em/1.65 var(--mono); }
+.prose :not(pre) > code { background: var(--panel); padding: .08em .24em; border-radius: .22em; }
+.prose pre code { white-space: pre; }
+.prose blockquote { border-inline-start: 2px solid var(--line); margin-inline: 0; padding-inline-start: 1rem; color: var(--muted); }
+.prose figure { margin: 1.8rem 0; }
+.prose img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: .3rem; }
+.prose figcaption { margin-top: .55rem; max-width: 34rem; color: var(--muted); font-size: .84em; }
+.table-wrap { overflow-x: auto; }
+.prose table { width: 100%; border-collapse: collapse; font-size: .9em; }
+.prose th, .prose td { text-align: start; padding: .45rem .6rem; border-bottom: 1px solid var(--line); }
+.essay-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.essay-list li { border-bottom: 1px solid var(--line); }
+.essay-list a { color: inherit; display: grid; grid-template-columns: 2.4rem minmax(0, 1fr) auto; align-items: baseline; gap: .75rem; text-decoration: none; padding: 1.15rem 0 1.35rem; }
+.essay-list a:hover .row-title { text-decoration: underline; text-decoration-thickness: .055em; text-underline-offset: .14em; }
+.row-title { display: block; font: 400 clamp(1.65rem, 4vw, 2.45rem)/1.1 var(--serif); margin: .15rem 0 .3rem; }
+.summary { display: block; color: var(--muted); font-size: .94rem; line-height: 1.55; }
+.arrow { color: var(--link); }
+.foot { border-top: 1px solid var(--line); color: var(--muted); font: .78rem/1.5 var(--mono); margin-top: 3rem; padding-block: 1.15rem 3.5rem; }
+.skip { position: absolute; transform: translateY(-200%); padding: .4rem .7rem; background: var(--paper); }
+.skip:focus { transform: none; inset: .25rem auto auto .25rem; z-index: 1; }
+@media (max-width: 32rem) {
+  .wrap { width: calc(100% - 2rem); }
+  .essay-list a { grid-template-columns: 1.7rem minmax(0, 1fr) auto; gap: .45rem; }
+}

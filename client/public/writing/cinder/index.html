@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What does it take to compile one function call? | Aneesh Krishna</title>
+<meta name="description" content="Follow 42 through a compiler that writes its own machine code, then see what it leaves for the linker.">
+<link rel="canonical" href="https://aneeshkrishna.dev/writing/cinder/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/writing/essays.css">
+<meta property="og:type" content="article">
+<meta property="og:title" content="What does it take to compile one function call?">
+<meta property="og:description" content="Follow 42 through a compiler that writes its own machine code, then see what it leaves for the linker.">
+<meta property="og:url" content="https://aneeshkrishna.dev/writing/cinder/">
+</head>
+<body>
+<a href="#main" class="skip">Skip to content</a>
+<div class="wrap">
+<nav class="site-nav" aria-label="Primary"><a href="/">← Aneesh Krishna</a><a href="/writing/">All essays</a></nav>
+<main id="main"><article>
+<header class="mast">
+<div class="eyebrow">Cinder / Compilers</div>
+<h1>What does it take to compile one function call?</h1>
+<p class="dek">Follow 42 through a compiler that writes its own machine code, then see what it leaves for the linker.</p>
+<div class="meta"><span>Aneesh Krishna</span><span>4 min read</span><a href="https://github.com/Aneesh495/cinder">Source on GitHub ↗</a></div>
+</header>
+<div class="prose">
+<p>A C compiler can know exactly which function you want and still have no idea where that function will end up. That gap is where Cinder, my C compiler, got interesting.</p>
+<p>Consider two files:</p>
+<pre class="c"><code>/* main.c */
+extern int add_one(int n);
+
+int main(void) {
+    int n = 6 * 7;
+    return add_one(n);
+}</code></pre>
+<pre class="c"><code>/* add.c */
+int add_one(int n) {
+    return n + 1;
+}</code></pre>
+<p>The answer is 43. But that answer hides almost all the work. Someone has to decide that <code>6 * 7</code> can be replaced by 42. Someone has to put 42 where a separately compiled function expects its first argument. And someone has to leave enough information in the object file for a linker to find <code>add_one</code> later. Those are three different problems. A decent compiler ought to let you see where it solved each one.</p>
+<h2 id="first-make-the-program-explicit">First, make the program explicit</h2>
+<p>The frontend begins by handling includes, macros and tokens. Its parser builds a tree, and its semantic checks work out what the names mean and which types and conversions the program requires. The declaration of <code>add_one</code> matters even though its body is absent: it tells Cinder the type of the argument and what it should expect back.</p>
+<p>The next representation is where a subtle decision shows up. A source-level variable can mean a place you could write to, or the value you get by reading that place. Those look nearly identical on the page. In Cinder’s <a href="https://github.com/Aneesh495/cinder/blob/fdd97e5c341d531219c5349bba8e937f60fa180c/docs/HIR.md">typed intermediate representation</a>, they are different operations. That distinction is useful when expressions get less polite than this one. In <code>a[i++] += 2</code>, for example, there’s one target place, and finding it must increment <code>i</code> only once. The representation gives the compiler somewhere to keep that place rather than asking a later stage to rediscover it from the text.</p>
+<p>This layer owns the information it needs. One of the tests changes and destroys the original syntax tree before lowering the program. That’s a much better test of which layer owns the data than reading a diagram with an arrow between two boxes. If the later stage is still reaching back into the old tree, the test is built to find out.</p>
+<h2 id="then-change-as-little-as-you-can-get-away-with">Then, change as little as you can get away with</h2>
+<p>Once a function is represented as blocks that lead to other blocks, the compiler can follow values through the program. In this example, nothing takes the address of <code>n</code>, so keeping a memory slot around merely to store a number and load it back buys nothing. And folding <code>6 * 7</code> to 42 leaves the compiler with a number it can pass to the call.</p>
+<p>Now try the same thought experiment with <code>volatile int n</code>. The number may still be 42, but the fact that the program reads and writes its storage matters. You can’t substitute a register and congratulate yourself for making the code smaller. The interesting part of an optimization is usually the condition under which you <em>don’t</em> run it.</p>
+<p>Cinder records the state before and after each named pass. A typed verifier checks the representation at those boundaries. It can catch certain structural mistakes, but it cannot tell you all by itself that an optimization kept the program’s meaning. The <a href="https://github.com/Aneesh495/cinder/blob/fdd97e5c341d531219c5349bba8e937f60fa180c/docs/PASS_PIPELINE.md">pass tests</a> look for both a case the pass should change and one it should leave alone. They also compare what the intermediate program does and, on the native target, run the resulting objects after linking. Checking that the output still works is necessary. Checking that the proposed rewrite actually happened is what stops an optimizer that does nothing from passing the same test.</p>
+<h2 id="finally-leave-a-blank-a-linker-can-fill">Finally, leave a blank a linker can fill</h2>
+<p>C knows that <code>add_one</code> takes an integer; the machine needs a more specific instruction. On the Linux x86-64 calling convention Cinder targets, the first ordinary integer argument travels in the RDI register family and the integer return comes back in the RAX family. Cinder’s <a href="https://github.com/Aneesh495/cinder/blob/fdd97e5c341d531219c5349bba8e937f60fa180c/docs/MACHINE_SELECTION.md">machine-selection stage</a> records the argument transfers and which registers the call is free to overwrite. That last part matters when a value must survive the call. Knowing which register is empty now doesn’t tell you what will still be there afterward.</p>
+<p>The encoder writes the actual x86-64 instruction bytes. The <a href="https://github.com/Aneesh495/cinder/blob/fdd97e5c341d531219c5349bba8e937f60fa180c/source/elf64.c">ELF writer</a> then packages the bytes, a symbol entry for the unresolved name and a relocation that points at the call’s displacement. Think of the relocation as a margin note with a byte offset: “Once you know where this name lands, fix up the call here.” Cinder emits those records directly. The host assembler isn’t needed for <code>-c</code>. The platform linker is; keeping that boundary visible makes it clear which part this project owns.</p>
+<p>On Linux x86-64, you can follow both trails, the optimization and the unresolved call:</p>
+<pre class="sh"><code>make build
+mkdir -p trace
+build/cindercc -O2 --pass-trace trace --serialize-ir main.c -o main.cir
+build/cindercc -O2 -c main.c -o main.o
+build/cindercc -O2 -c add.c -o add.o
+readelf -r main.o
+cc -no-pie main.o add.o -o demo
+./demo; printf &#39;exit: %s\n&#39; &quot;$?&quot;</code></pre>
+<p>In the trace, compare <code>01-constant-fold.before.cir</code> with <code>01-constant-fold.after.cir</code>: the multiply becomes a constant ending in <code>2a</code>, hexadecimal for 42. In <code>main.o</code>, look for the <code>R_X86_64_PLT32</code> relocation naming <code>add_one</code>. After linking, the program exits with status 43. The <code>cc</code> command gets two object files and no C source; it’s acting as the linker driver. Cinder implements a documented C17 core, not all of C17. It emits Linux ELF even when built on macOS, where producing the file and running it natively are different claims.</p>
+<p>The answer was always going to be 43. The interesting question is whether you can say where the 42 came from, how it got into the calling convention, and why the call instruction was allowed to leave the compiler unfinished. With Cinder, you can open a file for each answer.</p>
+<p><a href="https://github.com/Aneesh495/cinder">Browse Cinder on GitHub</a></p>
+</div>
+</article></main>
+<footer class="foot"><a href="/writing/">← All engineering essays</a></footer>
+</div>
+</body>
+</html>
