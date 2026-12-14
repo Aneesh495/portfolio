@@ -4,9 +4,9 @@ Cathode draws triangles on the CPU, packs their color into a simulated televisio
 
 ---
 
-On Apple Silicon, Cathode’s benchmark spends 0.83 milliseconds drawing its solids scene at 320 × 240 and 2.13 milliseconds making it look like it came out of a television. The triangles are already finished before most of the work starts.
+On Apple Silicon, Cathode’s benchmark spends 0.83 milliseconds drawing its solids scene at 320 × 240 and 2.13 milliseconds making it look like it came out of a television. At that resolution, the CRT pass takes about 72% of the measured frame time.
 
-That split is what makes Cathode interesting to me. It’s a CPU graphics engine for Apple Silicon, with hand-written ARM NEON in places where it helps. It can put full-color animation in a terminal or render to an image without a terminal attached. In between drawing and displaying, it can take a detour through a simulated analog video signal. Bright color can bleed into a neighboring region, and a pixel can keep some of the light left by the previous frame. Those are two different effects, produced in two different places in the pipeline.
+Cathode runs on the CPU, with hand-written ARM NEON in some of its hot loops. It can put full-color animation in a terminal or render to an image without a terminal attached. In between drawing and displaying, it can take a detour through a simulated analog video signal. Bright color can bleed into a neighboring region, and a pixel can keep some of the light left by the previous frame. Those are two different effects, produced in two different places in the pipeline.
 
 ## First, draw the triangle
 
@@ -33,7 +33,7 @@ mat4_mul     NEON    401.3 Mops/s | C     96.3 Mops/s | 4.17x
 dsp_rgb2yiq  NEON   3429.0 Mops/s | C   3352.5 Mops/s | 1.02x
 ```
 
-The hand-written matrix multiply wins. Color conversion essentially ties. Both color implementations have to read and write the same data, but this run doesn’t say how much time either spent waiting on memory. The [older project benchmark](https://github.com/Aneesh495/cathode/blob/961b415ee7b477eb0d3a3541c53a4c7b9f226baa/docs/BENCHMARKS.md) also includes a gravity kernel: roughly 1,135 million pairs per second for assembly and 1,690 for optimized C. The current harness doesn’t time gravity, and there’s no profile attached to the older result. That’s a reason to keep the faster C path, not enough to diagnose the loss.
+The hand-written matrix multiply wins. Color conversion essentially ties. Both color implementations have to read and write the same data, but this run doesn’t say how much time either spent waiting on memory. The [older project benchmark](https://github.com/Aneesh495/cathode/blob/961b415ee7b477eb0d3a3541c53a4c7b9f226baa/docs/BENCHMARKS.md) also includes a gravity kernel: roughly 1,135 million pairs per second for assembly and 1,690 for optimized C. The current harness doesn’t time gravity, and there’s no profile attached to the older result. The old result doesn’t explain why the C version was faster.
 
 ## Give the colors one wire to share
 
@@ -45,9 +45,9 @@ The decoder only gets the combined samples. It estimates which part came from br
 
 The [CRT processing code](https://github.com/Aneesh495/cathode/blob/961b415ee7b477eb0d3a3541c53a4c7b9f226baa/src/render/crt.c) also models what happens after decoding. Phosphor persistence blends some of the previous frame into the current one. Bloom spreads light from bright areas into their surroundings. These stages have different inputs: the composite decoder works on a signal within a picture; persistence depends on a picture that’s already gone. Keeping them separate makes it possible to tune and test them separately.
 
-## The whole frame gets the last word
+## Where the frame time goes
 
-For the `solids` scene on Apple Silicon, the repository reports roughly **172 ms** per single-threaded 1440p frame: 21 ms drawing the scene, then 151 ms for the CRT pass. That is one scene at one resolution with the full effect on. Even a hypothetical renderer that drew the triangles instantly would leave almost 90% of the full-frame work on the table. At the smallest benchmark size, 96 × 72, drawing actually takes slightly longer than the CRT pass. The place to spend another afternoon depends on which frame you’re trying to finish.
+For the `solids` scene on Apple Silicon, the repository reports roughly **172 ms** per single-threaded 1440p frame: 21 ms drawing the scene, then 151 ms for the CRT pass. That is one scene at one resolution with the full effect on. Even a hypothetical renderer that drew the triangles instantly would leave almost 90% of the full-frame work on the table. At the smallest benchmark size, 96 × 72, drawing actually takes slightly longer than the CRT pass.
 
 On Apple Silicon, run `make bench` to compare the kernels and `make test-all` to exercise the engine. The [tests](https://github.com/Aneesh495/cathode/blob/961b415ee7b477eb0d3a3541c53a4c7b9f226baa/docs/TESTING.md) compare NEON against portable references and check deterministic outputs from scenes. To see the result instead, build the project and run:
 
@@ -55,4 +55,4 @@ On Apple Silicon, run `make bench` to compare the kernels and `make test-all` to
 
 ![Demoscene frame 150 after the CRT pass (480 × 360).](./demoscene.png)
 
-For an easier comparison than the still above, watch the GIF just after a bright shape moves. The renderer has already drawn the shape somewhere else, but the old position stays lit briefly. That light is coming from a previous frame, not from more triangles.
+In the GIF, watch the screen just behind a bright moving shape. Its previous position stays lit for a few frames.
