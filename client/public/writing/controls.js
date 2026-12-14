@@ -29,9 +29,19 @@ for (const code of document.querySelectorAll(".prose pre > code")) {
 
   const copy = document.createElement("button");
   copy.type = "button";
-  copy.textContent = "Copy";
   copy.className = "copy-code";
   copy.setAttribute("aria-label", "Copy code");
+  copy.title = "Copy code";
+  const svgNS = "http://www.w3.org/2000/svg";
+  const icon = document.createElementNS(svgNS, "svg");
+  const glyph = document.createElementNS(svgNS, "use");
+  icon.setAttribute("width", "15");
+  icon.setAttribute("height", "15");
+  icon.setAttribute("aria-hidden", "true");
+  icon.append(glyph);
+  copy.append(icon);
+  const setGlyph = name => glyph.setAttribute("href", "/writing/code-icons.svg#" + name);
+  setGlyph("copy");
   const status = document.createElement("span");
   status.setAttribute("role", "status");
   status.className = "copy-status";
@@ -44,6 +54,7 @@ for (const code of document.querySelectorAll(".prose pre > code")) {
     const max = pre.scrollWidth - pre.clientWidth;
     const scrollable = max > 1;
     overflow.hidden = !scrollable;
+    frame.toggleAttribute("data-overflow", scrollable);
     if (scrollable) {
       const moreToRight = pre.scrollLeft < max - 1;
       overflow.textContent = moreToRight ? "Scroll for more →" : "← Scroll back";
@@ -68,7 +79,7 @@ for (const code of document.querySelectorAll(".prose pre > code")) {
     try {
       await navigator.clipboard.writeText(code.textContent);
       status.textContent = "Code copied.";
-      copy.textContent = "Copied";
+      setGlyph("check");
     } catch {
       const range = document.createRange();
       range.selectNodeContents(code);
@@ -76,8 +87,8 @@ for (const code of document.querySelectorAll(".prose pre > code")) {
       selection?.removeAllRanges();
       selection?.addRange(range);
       status.textContent = "Could not copy automatically. Code selected for manual copy.";
-      copy.textContent = "Selected";
+      copy.title = "Code selected for manual copy";
     }
-    reset = setTimeout(() => { copy.textContent = "Copy"; }, 1800);
+    reset = setTimeout(() => { setGlyph("copy"); copy.title = "Copy code"; }, 1800);
   });
 }
