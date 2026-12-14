@@ -84,6 +84,17 @@ try {
   }
   await page.setViewportSize({ width: 390, height: 844 });
   assert.equal(await shortcuts.getByRole('link', { name: 'Portfolio', exact: true }).count(), 0);
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin });
+  await shortcuts.getByRole("link", { name: "Email" }).click();
+  await shortcuts.getByRole("status").getByText("Email copied.", { exact: true }).waitFor();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), "hi@aneeshkrishna.dev");
+  await page.locator("#contact a").press("Enter");
+  await page.locator("#contact").getByRole("status").getByText("Email copied.", { exact: true }).waitFor();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), "hi@aneeshkrishna.dev");
+  assert.equal(await page.locator("#contact a").getAttribute("href"), "mailto:hi@aneeshkrishna.dev");
+  assert.equal(await page.locator("#experience article").filter({ hasText: "Optiver" }).getByRole("button").count(), 0);
+  assert.equal(await notes.locator("[aria-hidden]").textContent(), "→");
+
 
   for (const [width, expectedTop, expectedBottom] of [[390, 20, 64], [1440, 24, 80]]) {
     await page.setViewportSize({ width, height: 844 });
@@ -100,6 +111,16 @@ try {
   assert.deepEqual(await projectsSection.getByRole('heading', { level: 3 }).allTextContents(),
     ['Stratum OS', 'Cinder', 'Cathode', 'Planck', 'Splice', 'Caissa']);
   assert.equal(await projectsSection.getByRole('link', { name: /^Read about / }).count(), 6);
+  for (const row of await projectsSection.locator("article").all()) {
+    assert.equal(await row.getByRole("button").count(), 1);
+    assert.equal(await row.getByRole("button").locator("a").count(), 0);
+  }
+  const firstProject = projectsSection.getByRole("button", { name: "Expand Stratum OS" });
+  await firstProject.focus();
+  assert.notEqual(await firstProject.evaluate(el => getComputedStyle(el).outlineStyle), "none");
+  await firstProject.press("Enter");
+  await projectsSection.getByRole("button", { name: "Collapse Stratum OS" }).press("Space");
+
   await notes.click();
   assert.equal(new URL(page.url()).pathname, '/writing/');
   await page.getByRole('heading', { name: 'Engineering notes', exact: true }).waitFor();
@@ -165,6 +186,17 @@ try {
   await neighboring.locator("[rel=next]").click();
   await page.waitForURL("**/writing/planck/");
   await page.getByRole("button", { name: "Light mode", exact: true }).waitFor();
+  // A cached page can resume with stale classes. Activation must re-read the saved theme.
+  for (const eventType of ["prerenderingchange", "pageshow"]) {
+    await page.evaluate(eventType => {
+      localStorage.setItem("portfolio-theme", "dark");
+      document.documentElement.classList.remove("dark");
+      document.documentElement.classList.add("light");
+      (eventType === "pageshow" ? window : document).dispatchEvent(new Event(eventType));
+    }, eventType);
+    await page.getByRole("button", { name: "Light mode", exact: true }).waitFor();
+    assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme), "dark");
+  }
   const snippet = await page.locator(".prose pre code").first().textContent();
   await page.getByRole("button", { name: "Copy code", exact: true }).first().press("Enter");
   await page.getByText("Code copied.", { exact: true }).waitFor();
@@ -201,6 +233,15 @@ try {
     assert.equal(await essayNav.locator(":scope > a").getAttribute("href"), "/writing/");
     assert.equal(await essayNav.locator(".nav-tools").getByRole("link").count(), 0);
     assert.equal(await essayNav.locator(".nav-tools").getByRole("button").count(), 1);
+    assert.equal(await page.locator("a.essay-home").getAttribute("href"), "/");
+    assert.equal(await page.locator('script[src="/theme.js?v=2"]').count(), 1);
+    assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme), "dark");
+    if (await page.locator(".copy-code").count()) {
+      assert.ok(await page.locator(".copy-code").first().evaluate(el => Number(getComputedStyle(el).opacity)) >= .7);
+    }
+    if (slugs[i] === "cinder") {
+      assert.equal(await page.locator(".prose p code").first().evaluate(el => getComputedStyle(el).display), "inline-block");
+    }
     await auditLinks();
   }
 
