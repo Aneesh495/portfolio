@@ -1,4 +1,4 @@
-# The chess engine that got worse at chess
+# The chess engine that benched its neural net
 
 **Caissa’s neural evaluator learned from 229,582 self-play games. It also lost the match that would have made it the default.**
 
