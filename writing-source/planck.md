@@ -2,7 +2,15 @@
 
 Planck assembles RISC-V code inside an x86-64 program written in assembly. A branch that skips one instruction is enough to see where the hard parts are.
 
-This is a complete input to Planck's assembler:
+The first four bytes of the file are the checkpoint:
+
+```text
+63 d4 c3 01 13 00 00 00 13 00 00 00
+```
+
+That is actual `od -An -tx1` output from the three instructions below. Read the first four bytes as one word and the branch is there. The name `done` isn't.
+
+This is the entire input:
 
 ```asm
     bge t2, t3, done
@@ -31,7 +39,14 @@ One place the size decision gets interesting is `li`, shorthand for putting a nu
 
 ## Eight, scattered across a word
 
-The guest recognizes `t2` and `t3` only as register numbers 7 and 28. The [branch packer](https://github.com/Aneesh495/planck/blob/605cffaf52d67a5f29db4128f2aa821ac202c6d3/src/core/bits.asm#L224-L252) puts those numbers and the branch selector into a 32-bit instruction. The offset gets the spaces that are left. It's spread across four fields and doesn't explicitly store bit zero, because a branch displacement is always even. In this example the only nonzero offset bit is bit 3. It lands at bit 10 of the instruction.
+The guest recognizes `t2` and `t3` only as register numbers 7 and 28. The [branch packer](https://github.com/Aneesh495/planck/blob/605cffaf52d67a5f29db4128f2aa821ac202c6d3/src/core/bits.asm#L224-L252) puts those numbers and the branch selector into a 32-bit instruction. The offset gets the spaces that are left. This is the B-type layout, from the high end of the word to the low end:
+
+```text
+word bits  31   30:25   24:20  19:15  14:12   11:8    7    6:0
+field      i12  i10:5    rs2    rs1   funct3  i4:1   i11  opcode
+```
+
+The `i` fields are pieces of the signed byte offset. Offset bit 0 is always zero, so it isn't stored. For +8, only input bit 3 is set. It goes into word bit 10, in the `i4:1` field.
 
 The whole word is `0x01c3d463`. Planck writes the least significant byte first, hence `63 d4 c3 01`. The two `nop`s follow, each as `13 00 00 00`, the encoding for adding zero to `x0` and throwing the result away. Try it on x86-64 Linux with NASM and GNU `ld` installed. From the [repository](https://github.com/Aneesh495/planck):
 
@@ -45,7 +60,6 @@ nop
 ASM
 ./bin/planck asm -o /tmp/planck-branch.bin /tmp/planck-branch.s
 od -An -tx1 /tmp/planck-branch.bin
-# 63 d4 c3 01 13 00 00 00 13 00 00 00
 ```
 
 The program above is deliberately an encoding example, not a guest with an exit. For one you can run through the simulator, use `./bin/planck run programs/fib.s`.
@@ -56,4 +70,4 @@ Planck's [assembler test](https://github.com/Aneesh495/planck/blob/605cffaf52d67
 
 This matters because the assembler has to keep two sets of registers straight. Guest `t2` is an operand in the program being assembled. Host `r8` is a register the assembler itself uses while it is running. Planck's [assembler notes](https://github.com/Aneesh495/planck/blob/605cffaf52d67a5f29db4128f2aa821ac202c6d3/docs/ASSEMBLER.md) document a bug where a lookup overwrote a host register still holding a guest operand. The branch parser now saves both guest register numbers in scratch memory before resolving the label. A source line can be perfectly valid, the label can be found, and the result can still encode a comparison between the wrong two numbers. A test that only checks that an output file exists misses all of that.
 
-The output is a flat image, not an ELF object for a separate linker. That boundary makes the simulator useful as a check: the bytes you inspect are the bytes the guest fetches. In the [timing path](https://github.com/Aneesh495/planck/blob/605cffaf52d67a5f29db4128f2aa821ac202c6d3/src/ooo/pipeline.asm), the same functional execution step still determines what the instruction does while the model accounts for things like instruction-cache latency and branch prediction. A predicted branch can affect simulated time. It can't change what “at least” means. By the time any of that happens, the only record of `done` is the eight encoded in the branch.
+The output is a flat image, not an ELF object for a separate linker. That boundary makes the simulator useful as a check: the bytes you inspect are the bytes the guest fetches. In the [timing path](https://github.com/Aneesh495/planck/blob/605cffaf52d67a5f29db4128f2aa821ac202c6d3/src/ooo/pipeline.asm), the same functional execution step still determines what the instruction does while the model accounts for things like instruction-cache latency and branch prediction. If the bytes above differ on your build, check two things separately: the pass-one address recorded for `done`, and the value in the encoded `rs1` field. A misplaced label and a clobbered operand produce different wrong words.
