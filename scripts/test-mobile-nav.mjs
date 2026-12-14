@@ -105,6 +105,14 @@ try {
   await page.getByRole("button", { name: "Copy code", exact: true }).first().press("Enter");
   await page.getByText("Code copied.", { exact: true }).waitFor();
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), snippet);
+  const copyControl = page.getByRole("button", { name: "Copy code", exact: true }).first();
+  assert.equal(await copyControl.innerText(), "");
+  assert.equal(await copyControl.locator("use").getAttribute("href"), "/writing/code-icons.svg#check");
+  const codeBounds = await page.locator(".prose pre").first().boundingBox();
+  const iconBounds = await copyControl.boundingBox();
+  assert.ok(iconBounds && codeBounds && iconBounds.x + iconBounds.width <= codeBounds.x);
+  const topPadding = await page.locator(".prose pre").first().evaluate(el => parseFloat(getComputedStyle(el).paddingTop));
+  assert.ok(topPadding <= 16, "copy control must not make room with a tall top band");
 
   for (let i = 0; i < slugs.length; i++) {
     await page.goto(origin + "/writing/" + slugs[i] + "/");
