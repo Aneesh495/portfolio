@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Where did the second line go? | Aneesh Krishna</title>
-<meta name="description" content="Splice is a Unix shell built from scratch. The shortest way to see why it was worth building is to take one pipeline apart, then ask what happens when thousands of its children quit.">
+<title>Getting the prompt back | Aneesh Krishna</title>
+<meta name="description" content="A test of Splice’s job control: who can read from the terminal, what happens when a process stops, and how the shell gets the prompt back.">
 <link rel="canonical" href="https://aneeshkrishna.dev/writing/splice/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/writing/essays.css">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Where did the second line go?">
-<meta property="og:description" content="Splice is a Unix shell built from scratch. The shortest way to see why it was worth building is to take one pipeline apart, then ask what happens when thousands of its children quit.">
+<meta property="og:title" content="Getting the prompt back">
+<meta property="og:description" content="A test of Splice’s job control: who can read from the terminal, what happens when a process stops, and how the shell gets the prompt back.">
 <meta property="og:url" content="https://aneeshkrishna.dev/writing/splice/">
 </head>
 <body>
@@ -20,12 +20,24 @@
 <main id="main"><article>
 <header class="mast">
 <div class="eyebrow">Splice / Unix</div>
-<h1>Where did the second line go?</h1>
-<p class="dek">Splice is a Unix shell built from scratch. The shortest way to see why it was worth building is to take one pipeline apart, then ask what happens when thousands of its children quit.</p>
-<div class="meta"><span>Aneesh Krishna</span><span>4 min read</span><a href="https://github.com/Aneesh495/splice">Source on GitHub ↗</a></div>
+<h1>Getting the prompt back</h1>
+<p class="dek">A test of Splice’s job control: who can read from the terminal, what happens when a process stops, and how the shell gets the prompt back.</p>
+<div class="meta"><span>Aneesh Krishna</span><span>5 min read</span><a href="https://github.com/Aneesh495/splice">Source on GitHub ↗</a></div>
 </header>
 <div class="prose">
-<p>Run these two pipelines in an empty directory. They differ only in the order of the redirections:</p>
+<p>The check here used a real pseudo-terminal on macOS. Watching from the test controller didn’t show the handoff, so the check moved into the launched Python process. It printed both its process group and the terminal’s foreground group. The controller then sent <code>SIGSTOP</code> to that group. Here is what came back, with the line editor’s redraw escapes removed:</p>
+<pre class="text"><code>FOREGROUND 87513 87513
+splice[145]$ jobs
+[1] Stopped pgid=87513
+splice[0]$ fg
+^CTraceback (most recent call last):
+  File &quot;&lt;string&gt;&quot;, line 1, in &lt;module&gt;
+KeyboardInterrupt
+splice[130]$</code></pre>
+<p>Those are process-group numbers from one run. The matching pair on the first line means the job actually had the terminal. After the stop, <code>jobs</code> runs at the shell prompt while the process is still listed. After <code>fg</code>, the interrupt goes to Python. The initial stop came from the test controller, not a keyboard-generated Ctrl-Z. On this macOS run, the stop status was 145 and the interrupt status was 130.</p>
+<p>There are two ordering problems in the <a href="https://github.com/Aneesh495/splice/blob/68426e729a81a07c41b36d3c1ef411c957cc0c8a/src/runtime/runtime.cpp#L766-L837">implementation</a>. On the fork path, both parent and child attempt to establish the process group: scheduling doesn’t promise that either runs first. At the other end, the <a href="https://github.com/Aneesh495/splice/blob/68426e729a81a07c41b36d3c1ef411c957cc0c8a/src/runtime/runtime.cpp#L526-L589">foreground wait</a> asks for stopped children as well as exited ones. Waiting only for exit would keep the prompt away from a user who just suspended a job. And <code>fg</code> <a href="https://github.com/Aneesh495/splice/blob/68426e729a81a07c41b36d3c1ef411c957cc0c8a/src/runtime/runtime.cpp#L495-L509">hands over the terminal before sending <code>SIGCONT</code></a>, so a program can resume and try to read from the right terminal group.</p>
+<h2 id="the-same-problem-before-a-process-starts">The same problem, before a process starts</h2>
+<p>The same shell has a smaller handoff before a process even starts: it decides where output will go. Try these two pipelines in an empty directory. They differ only in the order of the redirections:</p>
 <pre class="sh"><code>label=&quot;north wing&quot;
 sh -c &#39;printf &quot;%s\n&quot; &quot;$1&quot;; printf &quot;%s\n&quot; &quot;note&quot; &gt;&amp;2&#39; worker &quot;$label&quot; &gt;run.log 2&gt;&amp;1 | wc -l
 cat run.log
@@ -34,7 +46,7 @@ sh -c &#39;printf &quot;%s\n&quot; &quot;$1&quot;; printf &quot;%s\n&quot; &quot
 cat run.log</code></pre>
 <p>The first pipeline counts zero lines. The file contains <code>north wing</code> and <code>note</code>. The second pipeline counts one line, and the file contains only <code>north wing</code>. Nothing changed inside the worker. It printed the same two lines, one on its regular output and one on its error output. The shell changed where one line went.</p>
 <p>Here’s the move that makes this work: <code>2&gt;&amp;1</code> makes error output a copy of <strong>where regular output goes right now</strong>. A pipeline initially connects the first program’s regular output to the next program. In the first command, <code>&gt;run.log</code> replaces that connection before the copy, so both outputs go to the file. In the second, the copy happens first. Error output keeps its connection to the pipe even after regular output moves to the file. <code>wc</code> counts the note.</p>
-<p>This is the kind of tiny promise that makes writing a shell interesting. The answer depends on remembering what happened a few characters earlier. It also depends on remembering the right things at every step after that.</p>
+<p>The key is when the duplicate happens. A later redirection changes descriptor 1, not every descriptor that once pointed where it pointed.</p>
 <h2 id="remember-the-quotes-long-enough">Remember the quotes long enough</h2>
 <p>The same command has an earlier trap: <code>"$label"</code> contributes one argument, even though its value contains a space. Meanwhile, the single quotes around the worker’s script are why <code>"$1"</code> reaches the inner shell instead of being expanded by the outer one. A lexer that throws away its quote information too soon can produce something that looks like the right text but no longer knows what to do with it.</p>
 <p>Splice keeps those distinctions visible. The <a href="https://github.com/Aneesh495/splice/blob/68426e729a81a07c41b36d3c1ef411c957cc0c8a/src/syntax/lexer.cpp#L329-L398">lexer</a> retains quoted and escaped pieces of words. The <a href="https://github.com/Aneesh495/splice/blob/68426e729a81a07c41b36d3c1ef411c957cc0c8a/src/syntax/parser.cpp#L186-L240">parser</a> records redirections in the order they appear. The <a href="https://github.com/Aneesh495/splice/blob/68426e729a81a07c41b36d3c1ef411c957cc0c8a/src/expand/expander.cpp#L1390-L1531">expander</a> can then turn a word into the arguments the process should actually receive. Even an empty quoted argument matters: handing a program an empty string is different from handing it nothing.</p>
@@ -48,7 +60,14 @@ cat run.log</code></pre>
 <h2 id="how-to-make-the-dull-parts-fail">How to make the dull parts fail</h2>
 <p>For ordinary scripts, the <a href="https://github.com/Aneesh495/splice/blob/68426e729a81a07c41b36d3c1ef411c957cc0c8a/tools/differential.py">differential runner</a> compares behavior with Dash and Bash in POSIX mode. The recorded run matched 100 cases. That’s a useful check on assumptions about shell behavior. It doesn’t tell you whether an interactive editor will redraw after a command or whether a busy shell will keep up with short-lived children. The <a href="https://github.com/Aneesh495/splice/blob/68426e729a81a07c41b36d3c1ef411c957cc0c8a/tests/pty_cases.py">terminal test</a> drives a pseudo-terminal, checks for real command output and the next prompt, then checks that the command went into history.</p>
 <p>The <a href="https://github.com/Aneesh495/splice/blob/68426e729a81a07c41b36d3c1ef411c957cc0c8a/tools/stress.py">stress driver</a> feeds one shell a long script of external <code>/usr/bin/true</code> commands. There’s very little to measure inside <code>true</code>; the point is what the shell has to do around it, over and over. The <a href="https://github.com/Aneesh495/splice/blob/68426e729a81a07c41b36d3c1ef411c957cc0c8a/acceptance/ACCEPTANCE.json">historical acceptance record</a> records a separate 180,000-cycle campaign. The fast driver explicitly says it doesn’t observe persistent zombies. A successful run is workload evidence, not proof that every process interleaving is clean.</p>
-<p>The test I keep coming back to is the first one: two commands that differ only in the order of two redirections. You can explain the result with a pencil. The shell still has to get it right with real files, real pipes, and real processes.</p>
+<p>One fresh 1,000-cycle run produced these fields in the stress driver’s JSON:</p>
+<pre class="json"><code>{
+  &quot;requested_cycles&quot;: 1000,
+  &quot;completed_cycles&quot;: 1000,
+  &quot;status&quot;: 0,
+  &quot;persistent_zombie_observation&quot;: &quot;not performed by fast driver&quot;
+}</code></pre>
+<p>The last field is a test limitation, not a passing result. The PTY check and the stress run cover different failures; neither substitutes for a check that actually observes unreaped children.</p>
 <p><a href="https://github.com/Aneesh495/splice">Explore Splice on GitHub</a></p>
 </div>
 </article></main>

@@ -2,9 +2,16 @@
 
 *Inside Stratum, from the last call to the firmware to the first record that survives a reboot.*
 
-Ask Stratum to save a record over the network and it can answer `OK durable`. That is a deliberately demanding word. “Received” would only mean the bytes made it to the program. “Written” might mean the program handed them to the kernel. “Durable” is a claim about a future boot: if the machine stops right after you see that reply, you should still be able to get the record back.
+Two lines from the [Stratum QEMU smoke log](https://github.com/Aneesh495/stratum/actions/runs/49090358088/job/151005206747), with the runner’s timestamps removed:
 
-Stratum is an x86-64 operating system I built with its own bootloader, scheduler, filesystem and network stack. A tiny record service makes a better tour of it than a list of those parts. Follow one request and you find the same question at every boundary: who owns this now, and what has to happen before the next layer can rely on it?
+```text
+[PASS] WAL replay, checksum rejection, and preservation of corrupt volumes
+[PASS] TCP ledger requests, duplicate/conflict handling, and durability across VM interruption
+```
+
+Those are two different checks. One exercises the disk journal; the other speaks TCP to a service in the VM, interrupts the VM and tests the same record after reboot. The service’s reply, `OK durable`, is only meaningful if both layers agree about what has reached disk.
+
+Stratum is an x86-64 operating system with its own bootloader, scheduler, filesystem and network stack. Follow one saved record through it and the question at each boundary becomes specific: what owns this piece of state now, and what evidence does the next layer get before it relies on it?
 
 ## The firmware gets one last call
 
@@ -28,7 +35,14 @@ A disk operation that changes several blocks can get interrupted halfway through
 
 [StrataFS's journal](https://github.com/Aneesh495/stratum/blob/1f23e6810cbc2a21f826fb485e7f390e9593ce92/kernel/fs/journal.c#L252-L318) writes down the planned changes and flushes them, then writes and flushes a commit record. There's another step that's easy to miss: publishing the range the recovery code should replay. Only after that publication does it update the blocks at their normal disk addresses. If the machine stops before publication, the old state is still there. If it stops afterward, recovery can finish the published work. When the disk can't confirm a flush, StrataFS refuses further mutations until remount rather than burying an uncertain transaction under newer writes.
 
-You can read that sequence and nod along. It's more convincing to stop the machine. The [crash campaign](https://github.com/Aneesh495/stratum/blob/1f23e6810cbc2a21f826fb485e7f390e9593ce92/scripts/test_wal_crash.py) stops QEMU at ten named stages and reboots the same disk. The original line has to survive every restart. The appended line may appear only after publication, and the test checks when recovery actually replayed the journal. A crash immediately after the commit record is flushed is still on the old side of that test. The commit record and publication are two different events.
+You can read that sequence and nod along. It's more convincing to stop the machine. The [crash campaign](https://github.com/Aneesh495/stratum/blob/1f23e6810cbc2a21f826fb485e7f390e9593ce92/scripts/test_wal_crash.py) stops QEMU at ten named stages and reboots the same disk. The original line has to survive every restart. The appended line may appear only after publication, and the test checks when recovery actually replayed the journal. A crash immediately after the commit record is flushed is still on the old side of that test. The commit record and publication are two different events. The [commit routine](https://github.com/Aneesh495/stratum/blob/1f23e6810cbc2a21f826fb485e7f390e9593ce92/kernel/fs/journal.c#L252-L313) makes the difference visible as two disk structures:
+
+```text
+journal slots       descriptor, payload blocks, commit marker
+journal superblock  head (oldest replayable slot), tail (end of replay range)
+```
+
+The descriptor names the destination blocks. The commit marker records the payload checksum. Persisting the new tail is what makes those slots reachable to recovery. After the normal blocks are updated, the checkpoint moves the head up to that tail.
 
 ## Try the promise
 

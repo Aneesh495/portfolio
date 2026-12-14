@@ -24,7 +24,16 @@ Imagine five pixels in memory, each stored as a group of three numbers:
 
 The [color kernel](https://github.com/Aneesh495/cathode/blob/961b415ee7b477eb0d3a3541c53a4c7b9f226baa/src/asm/dsp_neon.s) uses an ARM instruction called `ld3` to read the first twelve numbers and split them into three registers: four reds, four greens, and four blues. Each position in those registers is now one pixel. The same arithmetic runs across all four positions, and `st3` puts the results back in pixel order. Pixel five goes through a scalar path. It gets the same conversion without the kernel reading three pixels that do not exist.
 
-You can see why this produces tidy assembly. You might also expect it to run much faster than C. The [published benchmark](https://github.com/Aneesh495/cathode/blob/961b415ee7b477eb0d3a3541c53a4c7b9f226baa/docs/BENCHMARKS.md) reports that the two versions essentially tie for RGB-to-YIQ. The compiler’s optimized C is already good at running the arithmetic in groups, and both versions still have to move the same data. The same benchmark puts the hand-written matrix multiply around seven times faster than its C reference, while a hand-written gravity kernel loses to optimized C. All three results can be true on the same machine.
+### Two kernels on the same machine
+
+This is from one fresh `make bench` run on Apple M2, at the linked source revision. Both paths were built with Apple Clang 21 and `-O3 -ffast-math`. The C compiler was free to use the same vector hardware.
+
+```text
+mat4_mul     NEON    401.3 Mops/s | C     96.3 Mops/s | 4.17x
+dsp_rgb2yiq  NEON   3429.0 Mops/s | C   3352.5 Mops/s | 1.02x
+```
+
+The hand-written matrix multiply wins. Color conversion essentially ties. Both color implementations have to read and write the same data, but this run doesn’t say how much time either spent waiting on memory. The [older project benchmark](https://github.com/Aneesh495/cathode/blob/961b415ee7b477eb0d3a3541c53a4c7b9f226baa/docs/BENCHMARKS.md) also includes a gravity kernel: roughly 1,135 million pairs per second for assembly and 1,690 for optimized C. The current harness doesn’t time gravity, and there’s no profile attached to the older result. That’s a reason to keep the faster C path, not enough to diagnose the loss.
 
 ## Give the colors one wire to share
 
@@ -46,6 +55,6 @@ On Apple Silicon, run `make bench` to compare the kernels and `make test-all` to
 
 ![Frame 150 of Cathode’s demoscene rendered through its CRT pipeline at 480 × 360.](./demoscene.png)
 
-The next time you see a tiny bright shape leave a trail across a Cathode frame, you can follow it all the way back: a few triangles, some numbers on a simulated wire, then light from a frame you’re no longer looking at.
+For an easier comparison than the still above, watch the GIF just after a bright shape moves. The renderer has already drawn the shape somewhere else, but the old position stays lit briefly. That light is coming from a previous frame, not from more triangles.
 
 [Explore Cathode on GitHub](https://github.com/Aneesh495/cathode)
