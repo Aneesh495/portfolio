@@ -1,6 +1,6 @@
 # A graphics engine for a terminal that thinks it’s a TV
 
-Cathode draws triangles on the CPU, packs their color into a simulated television signal, then unpacks it again. The tricky part was deciding which part of that trip was worth writing in assembly.
+A CPU renderer, a simulated TV signal, and where ARM assembly pays off.
 
 ---
 
@@ -51,7 +51,7 @@ For the `solids` scene on Apple Silicon, the repository reports roughly **172 ms
 
 On Apple Silicon, run `make bench` to compare the kernels and `make test-all` to exercise the engine. The [tests](https://github.com/Aneesh495/cathode/blob/961b415ee7b477eb0d3a3541c53a4c7b9f226baa/docs/TESTING.md) compare NEON against portable references and check deterministic outputs from scenes. To see the result instead, build the project and run:
 
-    build/bin/capture --gif demoscene 150 cathode.gif 320 240
+    build/bin/capture --gif demoscene 150 cathode.gif 480 360
 
 ![Demoscene frame 150 after the CRT pass (480 × 360).](./demoscene.png)
 
