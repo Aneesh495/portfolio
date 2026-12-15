@@ -125,7 +125,8 @@ try {
     const rows = await page.locator("#projects .divide-y").boundingBox();
     assert.ok(label && email && rows);
     const gap = label.y - rows.y - rows.height;
-    assert.ok(gap >= 16 && gap <= 26, `Contact should sit just under the last project: ${width}px, gap ${gap}px`);
+    const expectedGap = width >= 768 ? 44 : 32;
+    assert.ok(Math.abs(gap - expectedGap) <= 1, `Contact sign-off spacing at ${width}px: ${gap}px`);
     assert.ok(Math.abs(label.x - rows.x) < 1 && Math.abs(email.x - rows.x) < 1);
     const lineGap = email.y - label.y - label.height;
     assert.ok(lineGap >= 0 && lineGap <= 6, "The label and address should read as one block");
