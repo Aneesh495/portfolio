@@ -124,6 +124,7 @@ try {
   assert.ok(mobileCompany && mobilePeriod && Math.abs(mobileCompany.x - mobilePeriod.x) < 1 &&
     mobilePeriod.y >= mobileCompany.y + mobileCompany.height, "Mobile keeps the date below the company");
 
+  await page.evaluate(() => document.fonts.ready);
   for (const width of [420, 430]) {
     await page.setViewportSize({ width, height: 844 });
     const rows = await page.locator("#experience article").evaluateAll(articles => articles.map(article => {
@@ -132,13 +133,15 @@ try {
       const titleBounds = company.getBoundingClientRect();
       const roleBounds = role.getBoundingClientRect();
       const periodBounds = period.getBoundingClientRect();
-      return { left: titleBounds.x, right: periodBounds.right, sameLine:
+      return { name: company.textContent, left: titleBounds.x, right: periodBounds.right,
+        grid: getComputedStyle(article.firstElementChild).gridTemplateColumns,
+        y: [titleBounds.y, roleBounds.y, periodBounds.y], height: roleBounds.height, sameLine:
         Math.abs(titleBounds.y - roleBounds.y) < 2 && Math.abs(titleBounds.y - periodBounds.y) < titleBounds.height &&
-        roleBounds.right <= periodBounds.left };
+        roleBounds.right <= periodBounds.left && roleBounds.height <= titleBounds.height + 2 };
     }));
     assert.equal(rows.length, 5);
     assert.ok(rows.every(row => row.sameLine && Math.abs(row.left - rows[0].left) < 1 &&
-      Math.abs(row.right - rows[0].right) < 1), "Wider phones keep roles and right-aligned periods on one line at " + width);
+      Math.abs(row.right - rows[0].right) < 1), "Wider phones keep roles and right-aligned periods on one line at " + width + ": " + JSON.stringify(rows));
   }
   await page.setViewportSize({ width: 390, height: 844 });
 
@@ -314,7 +317,9 @@ try {
     assert.equal(await source.evaluate(el => getComputedStyle(el).textDecorationLine), "none");
     assert.equal(await essayNav.locator(".nav-tools").getByRole("link").count(), 0);
     assert.equal(await essayNav.locator(".nav-tools").getByRole("button").count(), 1);
-    assert.equal(await page.locator("a.essay-home").getAttribute("href"), "/");
+    const essayHome = page.locator("a.essay-home");
+    assert.equal(await essayHome.innerText(), "← Home");
+    assert.equal(await essayHome.getAttribute("href"), "/");
     assert.equal(await page.locator('script[src="/theme.js?v=2"]').count(), 1);
     assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme), "dark");
     if (await page.locator(".copy-code").count()) {

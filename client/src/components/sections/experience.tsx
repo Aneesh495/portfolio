@@ -18,10 +18,10 @@ export default function Experience() {
           const hasDetails = job.bullets.length > 0 || job.technologies.length > 0;
           const open = hasDetails && isOpen(job.id);
           const rowClass =
-            "group grid grid-cols-[minmax(0,1fr)_1rem] items-baseline gap-x-4 gap-y-1 py-4 text-left transition-colors min-[420px]:max-md:grid-cols-[minmax(0,1fr)_auto_1rem] min-[420px]:max-md:gap-x-3 md:grid-cols-[minmax(0,1fr)_5rem_1rem] md:gap-x-5 md:py-5";
+            "group grid grid-cols-[minmax(0,1fr)_1rem] items-baseline gap-x-4 gap-y-1 py-4 text-left transition-colors min-[420px]:max-md:grid-cols-[minmax(0,1fr)_auto_1rem] min-[420px]:max-md:gap-x-2 md:grid-cols-[minmax(0,1fr)_5rem_1rem] md:gap-x-5 md:py-5";
           const heading = (
             <>
-              <span className="col-start-1 row-start-1 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
+              <span className="col-start-1 row-start-1 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1 min-[420px]:max-md:gap-x-1.5">
                 <span className="text-[15px] font-semibold text-foreground md:text-base">
                   {job.company}
                 </span>

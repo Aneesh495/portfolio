@@ -107,7 +107,7 @@ def build():
 <div class="prose">
 {rendered}</div>
 </article></main>
-<footer class="foot"><nav class="essay-neighbors" aria-label="Adjacent essays">{prev}{following}</nav><a class="essay-home" href="/">Aneesh Krishna · Portfolio →</a></footer>"""
+<footer class="foot"><nav class="essay-neighbors" aria-label="Adjacent essays">{prev}{following}</nav><a class="essay-home" href="/">← Home</a></footer>"""
         target = OUT / slug / "index.html"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(shell(title, description, path, content, article=True), encoding="utf-8")
