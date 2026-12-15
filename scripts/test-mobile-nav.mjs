@@ -113,11 +113,11 @@ try {
     await page.setViewportSize({ width, height: 844 });
     const gaps = await page.evaluate(() => {
       const bounds = selector => document.querySelector(selector).getBoundingClientRect();
-      const heading = bounds("#contact h2"), email = bounds("#contact a"), footer = bounds("footer");
-      return [email.top - heading.bottom, footer.top - email.bottom];
+      const heading = bounds("#contact h2"), email = bounds("#contact a"), contact = bounds("#contact");
+      return [email.top - heading.bottom, contact.bottom - email.bottom];
     });
     assert.ok(Math.abs(gaps[0] - expectedTop) <= 1, "Email should sit close to Contact");
-    assert.ok(Math.abs(gaps[1] - expectedBottom) <= 1, "Contact should breathe before the footer");
+    assert.ok(Math.abs(gaps[1] - expectedBottom) <= 1, "Contact should retain bottom padding");
   }
   await page.setViewportSize({ width: 390, height: 844 });
   const projectsSection = page.locator('#projects');
@@ -334,9 +334,31 @@ try {
     window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
   });
   await desktopNav.locator('button[aria-controls="contact"][aria-current="location"]').waitFor();
-  const backTop = page.getByRole("link", { name: "Back to top ↑" });
-  await backTop.click();
-  await page.waitForFunction(() => window.scrollY < 4);
+  assert.equal(await page.locator("footer").count(), 0);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(origin + "/writing/cinder/");
+  const commandBlock = page.locator(".prose pre").filter({ hasText: "readelf -r main.o" });
+  const commandFrame = commandBlock.locator("..");
+  const commandText = await commandBlock.locator("code").textContent();
+  await commandFrame.evaluate(async frame => {
+    await document.fonts.ready;
+    const pre = frame.querySelector("pre");
+    const code = frame.querySelector("code");
+    const sample = document.createElement("span");
+    sample.style.cssText = "display:block;width:max-content;white-space:pre";
+    sample.style.font = getComputedStyle(code).font;
+    sample.textContent = code.textContent;
+    frame.append(sample);
+    const natural = sample.getBoundingClientRect().width;
+    sample.remove();
+    const padding = parseFloat(getComputedStyle(pre).paddingLeft) + parseFloat(getComputedStyle(pre).paddingRight);
+    const gutter = frame.getBoundingClientRect().width - pre.clientWidth;
+    frame.style.width = `${natural + padding + gutter - 28}px`;
+  });
+  await commandFrame.locator(".code-overflow").waitFor({ state: "hidden" });
+  assert.equal(await commandFrame.getAttribute("data-soft-wrap"), "");
+  assert.ok(await commandBlock.evaluate(pre => pre.scrollWidth <= pre.clientWidth + 1));
+  assert.equal(await commandBlock.locator("code").textContent(), commandText);
   await page.setViewportSize({ width: 360, height: 780 });
   for (const [slug, excerpt] of [
     ["stratum", "[PASS] WAL replay"],
