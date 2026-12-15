@@ -226,7 +226,6 @@ try {
   assert.ok((await page.locator(".essay-list .eyebrow").first().innerText()).includes("·"));
   const titles = await page.locator(".essay-list .row-title").allTextContents();
   const slugs = ["stratum", "cinder", "cathode", "planck", "splice", "caissa"];
-  const fields = ["Operating systems", "Compilers", "Graphics", "Assembly", "Unix", "Chess"];
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin });
   const auditLinks = async () => {
     const problems = await page.locator("a[href]").evaluateAll(links => links.flatMap(a => {
@@ -303,7 +302,7 @@ try {
       assert.match(await page.locator(".prose pre code").first().evaluate(el => getComputedStyle(el).fontFamily), /IBM Plex Mono/);
     }
     assert.equal((await page.locator(".mast .eyebrow").textContent()).toLowerCase(),
-      (slugs[i] + " / " + fields[i]).toLowerCase());
+      slugs[i]);
     assert.equal(await page.locator(".meta").innerText(), "Source on GitHub ↗");
     assert.equal(await page.locator(".essay-neighbors [rel=prev]").count(), i > 0 ? 1 : 0);
     assert.equal(await page.locator(".essay-neighbors [rel=next]").count(), i < slugs.length - 1 ? 1 : 0);
