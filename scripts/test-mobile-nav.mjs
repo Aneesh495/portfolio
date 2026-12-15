@@ -67,9 +67,8 @@ try {
     const heading = await hero.getByRole("heading", { name: "Aneesh Krishna", exact: true }).boundingBox();
     const theme = await hero.getByRole("button", { name: "Toggle theme", exact: true }).boundingBox();
     assert.ok(heading && theme && notesRow);
-    const rightGutter = width >= 768 ? 32 : 16;
     const topGutter = width >= 768 ? 20 : 8;
-    assert.ok(Math.abs(width - theme.x - theme.width - rightGutter) < 1);
+    assert.ok(Math.abs(theme.x + theme.width - notesRow.x - notesRow.width) < 1, "Toggle stays on the content rail");
     assert.ok(Math.abs(theme.y - topGutter) < 1 && theme.y < heading.y);
     assert.ok(theme.width >= 44 && theme.height >= 44 && heading.y < 68);
     if (width < 768) assert.ok(theme.y + theme.height <= heading.y);
@@ -370,7 +369,7 @@ try {
   const expIcon = await page.locator('#experience article button [aria-hidden="true"]').first().boundingBox();
   assert.ok(themeIcon && themeHit && expIcon);
   const right = ({ x, width }) => x + width;
-  assert.ok(Math.abs(1440 - right(themeHit) - 32) < 1);
+  assert.ok(heroBounds && Math.abs(right(themeHit) - right(heroBounds)) < 1);
   assert.ok(themeHit.width >= 44 && themeHit.height >= 44);
   assert.ok(Math.abs((themeIcon.x + themeIcon.width / 2) - (themeHit.x + themeHit.width / 2)) <= 1);
   assert.ok(heroBounds && rowsBounds && Math.abs(heroBounds.x - rowsBounds.x) < 1 &&
