@@ -99,7 +99,7 @@ def build():
         case = essay.get("repo", slug)
         content = f"""<main id="main"><article>
 <header class="mast">
-<div class="eyebrow">{h(project)} / {h(essay["field"])}</div>
+<div class="eyebrow">{h(project)}</div>
 <h1>{h(title)}</h1>
 <p class="dek">{h(description)}</p>
 <div class="meta"><a href="https://github.com/Aneesh495/{h(case)}" target="_blank" rel="noopener noreferrer">Source on GitHub ↗</a></div>
