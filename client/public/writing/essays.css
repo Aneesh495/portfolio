@@ -40,6 +40,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid hsl(var(--link)); out
 .site-nav a:hover { color: hsl(var(--link)); }
 .breadcrumbs { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .65rem; color: hsl(var(--muted-foreground)); }
 .mast { padding-block: clamp(2.75rem, 8vw, 5.5rem) 2.25rem; }
+article .mast { padding-block-start: clamp(2rem, 6vw, 3rem); }
 .eyebrow, .meta, .slot { font: .75rem/1.5 var(--mono); color: hsl(var(--muted-foreground)); }
 .eyebrow { text-transform: uppercase; letter-spacing: .14em; }
 h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.02; text-wrap: balance; }
