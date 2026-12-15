@@ -116,7 +116,6 @@ def build():
     rows = "\n".join(entries)
     index = f"""<main id="main">
 <header class="mast">
-<div class="eyebrow">Selected work / 01–06</div>
 <h1>Engineering notes</h1>
 <p class="dek">{description}</p>
 </header>
@@ -124,7 +123,7 @@ def build():
 {rows}
 </ol>
 </main>
-<footer class="foot index-foot"><a href="/#projects">← Selected work</a></footer>"""
+<footer class="foot index-foot"><a href="/#projects">← Projects</a></footer>"""
     (OUT / "index.html").write_text(shell("Engineering notes", description, "/writing/", index), encoding="utf-8")
 
 

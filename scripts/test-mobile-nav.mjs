@@ -17,7 +17,7 @@ try {
   await page.goto(origin);
   const header = page.getByRole('banner');
   const menu = header.getByRole('button', { name: /^(Menu|Close menu)$/ });
-  const projects = header.getByRole('button', { name: 'Selected work', exact: true });
+  const projects = header.getByRole('button', { name: 'Projects', exact: true });
   await menu.press('Enter');
   await projects.waitFor();
   assert.equal(await header.getByRole("link").first().innerText(), "Writing");
@@ -135,7 +135,7 @@ try {
   await page.getByRole('heading', { name: 'Engineering notes', exact: true }).waitFor();
   assert.equal(await page.locator('.essay-list a').count(), 6);
   assert.equal(await page.locator('link[rel="preload"][href*="newsreader"]').count(), 0);
-  assert.equal(await page.getByRole("link", { name: "← Selected work", exact: true }).getAttribute("href"), "/#projects");
+  assert.equal(await page.getByRole("link", { name: "← Projects", exact: true }).getAttribute("href"), "/#projects");
   assert.deepEqual(await page.locator(".index-foot").evaluate(footer => {
     const css = getComputedStyle(footer);
     return [css.borderTopWidth, css.marginTop];
@@ -336,11 +336,11 @@ try {
   await staticRow.hover();
   assert.equal(await staticRow.evaluate(el => getComputedStyle(el).backgroundColor), staticColor);
   const desktopNav = page.getByRole("navigation", { name: "Primary" });
-  assert.deepEqual(await desktopNav.locator("a, button").allTextContents(), ["Writing", "Experience", "Selected work"]);
+  assert.deepEqual(await desktopNav.locator("a, button").allTextContents(), ["Writing", "Experience", "Projects"]);
   assert.deepEqual(await desktopNav.getByRole("link").allTextContents(), ["Writing"]);
   const cleanHome = page.url();
   const historySize = await page.evaluate(() => history.length);
-  for (const [label, id] of [["Experience", "experience"], ["Selected work", "projects"]]) {
+  for (const [label, id] of [["Experience", "experience"], ["Projects", "projects"]]) {
     await desktopNav.getByRole("button", { name: label, exact: true }).click();
     await page.waitForFunction(id => document.activeElement?.id === id, id);
     assert.equal(page.url(), cleanHome);
