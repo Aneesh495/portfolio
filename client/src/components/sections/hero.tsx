@@ -15,14 +15,14 @@ const shortcutClass = "rounded-sm py-1 text-[hsl(var(--link))] transition-colors
 
 export default function Hero() {
   return (
-    <section id="home" className="relative pt-10 pb-10 md:pt-14 md:pb-12">
+    <section id="home" className="relative pt-14 pb-10 md:pb-12">
+      <div className="absolute right-4 top-2 z-10 md:right-8 md:top-5">
+        <ThemeToggle />
+      </div>
       <Container>
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-          <h1 className="font-display text-[clamp(2rem,11vw,2.75rem)] leading-[0.95] tracking-tight text-foreground sm:text-6xl md:text-7xl">
-            {PROFILE.name}
-          </h1>
-          <ThemeToggle />
-        </div>
+        <h1 className="font-display text-[2.75rem] leading-[0.95] tracking-tight text-foreground sm:text-6xl md:text-7xl">
+          {PROFILE.name}
+        </h1>
 
         <p className="mt-6 text-[17px] leading-relaxed text-muted-foreground md:text-lg">
           CS at Purdue
