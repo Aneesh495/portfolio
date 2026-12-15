@@ -1,4 +1,5 @@
 """Refresh the independently readable, checked-in writing pages (Python 3 + Pandoc)."""
+import hashlib
 import html
 import json
 from pathlib import Path
@@ -16,7 +17,7 @@ def h(value):
     return html.escape(value, quote=True)
 
 
-def shell(title, description, path, content, article=False):
+def shell(title, description, path, content, stylesheet, article=False):
     url = ORIGIN + path
     og_type = "article" if article else "website"
     back = '<span class="breadcrumbs"><a href="/">Aneesh Krishna</a><span aria-hidden="true">/</span><a href="/writing/">All notes</a></span>' if article else '<a href="/">← Aneesh Krishna</a>'
@@ -35,7 +36,7 @@ def shell(title, description, path, content, article=False):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="/portfolio-palette.css">
-{preload}<link rel="stylesheet" href="/writing/essays.css?v=3">
+{preload}<link rel="stylesheet" href="/writing/{stylesheet}">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Instrument+Serif:ital@0;1&amp;family=Inter:wght@400;500;600&amp;display=swap">
 <script src="/writing-prefetch.js" defer></script>
 <script src="/writing/controls.js?v=2" defer></script>
@@ -74,6 +75,9 @@ def neighbor(essays, i, direction, arrow):
 
 
 def build():
+    stylesheet_bytes = (OUT / "essays.css").read_bytes()
+    stylesheet = f"essays-{hashlib.sha256(stylesheet_bytes).hexdigest()[:8]}.css"
+    (OUT / stylesheet).write_bytes(stylesheet_bytes)
     essays = json.loads((SOURCE / "essays.json").read_text(encoding="utf-8"))
     entries = []
     for index, essay in enumerate(essays, 1):
@@ -109,7 +113,7 @@ def build():
 <footer class="foot"><nav class="essay-neighbors" aria-label="Adjacent essays">{prev}{following}</nav></footer>"""
         target = OUT / slug / "index.html"
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(shell(title, description, path, content, article=True), encoding="utf-8")
+        target.write_text(shell(title, description, path, content, stylesheet, article=True), encoding="utf-8")
         entries.append(f'<li><a href="{path}"><span class="slot">{index:02d}</span><span><span class="eyebrow">{h(project)} · {h(essay["field"])}</span><span class="row-title">{h(title)}</span><span class="summary">{h(description)}</span></span><span class="arrow" aria-hidden="true">→</span></a></li>')
     description = "Six essays on the engineering inside my projects."
     rows = "\n".join(entries)
@@ -123,7 +127,7 @@ def build():
 </ol>
 </main>
 <footer class="foot index-foot"><a href="/#projects">← Projects</a></footer>"""
-    (OUT / "index.html").write_text(shell("Engineering notes", description, "/writing/", index), encoding="utf-8")
+    (OUT / "index.html").write_text(shell("Engineering notes", description, "/writing/", index, stylesheet), encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -308,6 +308,16 @@ try {
       assert.match(await page.locator(".prose pre code").first().evaluate(el => getComputedStyle(el).fontFamily), /IBM Plex Mono/);
     }
     assert.equal(await page.locator(".mast .eyebrow").count(), 0);
+    if (i === 0) {
+      const originalViewport = page.viewportSize();
+      for (const [width, expected] of [[390, 40], [1440, 56]]) {
+        await page.setViewportSize({ width, height: 900 });
+        const gap = await page.evaluate(() => document.querySelector(".mast h1").getBoundingClientRect().top
+          - document.querySelector(".site-nav").getBoundingClientRect().bottom);
+        assert.ok(Math.abs(gap - expected) <= 1, `Heading gap at ${width}px: ${gap}px`);
+      }
+      await page.setViewportSize(originalViewport);
+    }
     assert.equal(await page.locator(".meta").innerText(), "Source on GitHub ↗");
     assert.equal(await page.locator(".essay-neighbors [rel=prev]").count(), i > 0 ? 1 : 0);
     assert.equal(await page.locator(".essay-neighbors [rel=next]").count(), i < slugs.length - 1 ? 1 : 0);
