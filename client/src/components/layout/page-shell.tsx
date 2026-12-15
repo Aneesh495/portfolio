@@ -20,18 +20,16 @@ export function Container({
 }
 
 /**
- * Numbered portfolio section with consistent vertical cadence and heading.
+ * Portfolio section with consistent vertical cadence and heading.
  */
 export function PageSection({
   id,
-  index,
   title,
   children,
   className,
   headingClassName,
 }: {
   id: string;
-  index: string;
   title: string;
   children: ReactNode;
   className?: string;
@@ -40,7 +38,7 @@ export function PageSection({
   return (
     <section id={id} tabIndex={-1} className={cn("py-12 md:py-16", className)}>
       <Container>
-        <SectionHeading index={index} title={title} className={headingClassName} />
+        <SectionHeading title={title} className={headingClassName} />
         {children}
       </Container>
     </section>

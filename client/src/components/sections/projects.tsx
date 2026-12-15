@@ -13,15 +13,14 @@ export default function Projects() {
   const { isOpen, toggle } = useExpandedSet();
 
   return (
-    <PageSection id="projects" index="02" title="Selected work" className="pb-6 md:pb-8">
+    <PageSection id="projects" title="Selected work" className="pb-6 md:pb-8">
       <div className="divide-y divide-border border-y border-border">
-        {PROJECTS.map((project, i) => {
+        {PROJECTS.map((project) => {
           const open = isOpen(project.title);
           return (
             <article key={project.title}>
               <div className="relative flex items-center justify-between gap-3 py-4 pr-11 sm:pr-12 md:py-5">
                 <div className="flex min-w-0 items-baseline gap-3">
-                  <span className="font-mono text-[11px] text-muted-foreground">0{i + 1}</span>
                   <h3 className="text-lg font-medium tracking-tight text-foreground md:text-xl">
                     {project.title}
                   </h3>
