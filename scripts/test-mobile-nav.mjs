@@ -113,7 +113,7 @@ try {
 
 
   assert.equal(await page.locator("#contact h2").count(), 0);
-  assert.equal((await page.locator("#contact a").innerText()).trim(), "hi@aneeshkrishna.dev");
+  await page.locator('#contact a span[aria-hidden="true"]').filter({ hasText: /^hi@aneeshkrishna\.dev$/ }).waitFor();
   await page.setViewportSize({ width: 390, height: 844 });
   const projectsSection = page.locator('#projects');
   assert.deepEqual(await projectsSection.getByRole('heading', { level: 3 }).allTextContents(),
