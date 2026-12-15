@@ -13,7 +13,7 @@ export default function Projects() {
   const { isOpen, toggle } = useExpandedSet();
 
   return (
-    <PageSection id="projects" title="Projects" className="pb-6 md:pb-8">
+    <PageSection id="projects" title="Projects" className="pb-0 md:pb-0">
       <div className="divide-y divide-border border-y border-border">
         {PROJECTS.map((project) => {
           const open = isOpen(project.title);
