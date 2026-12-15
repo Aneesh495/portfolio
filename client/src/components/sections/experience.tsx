@@ -17,29 +17,27 @@ export default function Experience() {
         {EXPERIENCES.map((job) => {
           const hasDetails = job.bullets.length > 0 || job.technologies.length > 0;
           const open = hasDetails && isOpen(job.id);
-          const rowClass = "group flex items-start gap-6 py-4 text-left transition-colors md:gap-8 md:py-5";
+          const rowClass =
+            "group grid grid-cols-[minmax(0,1fr)_1rem] items-baseline gap-x-4 gap-y-1 py-4 text-left transition-colors md:grid-cols-[minmax(0,1fr)_5rem_1rem] md:gap-x-5 md:py-5";
           const heading = (
             <>
-              <span className="hidden w-24 shrink-0 pt-0.5 font-mono text-[11px] leading-relaxed text-muted-foreground md:block">
+              <span className="col-start-1 row-start-1 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
+                <span className="text-[15px] font-semibold text-foreground md:text-base">
+                  {job.company}
+                </span>
+                <span className="text-muted-foreground">·</span>
+                <span className="min-w-0 text-[15px] text-foreground/80 md:text-base">
+                  {job.role}
+                </span>
+              </span>
+
+              <span className="col-start-1 row-start-2 font-mono text-[11px] text-muted-foreground md:col-start-2 md:row-start-1 md:text-right">
                 {job.period}
               </span>
 
-              <span className="min-w-0 flex-1">
-                <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                  <span className="text-[15px] font-semibold text-foreground md:text-base">
-                    {job.company}
-                  </span>
-                  <span className="text-muted-foreground">·</span>
-                  <span className="text-[15px] text-foreground/80 md:text-base">
-                    {job.role}
-                  </span>
-                </span>
-                <span className="mt-1 block font-mono text-[11px] text-muted-foreground md:hidden">
-                  {job.period}
-                </span>
-              </span>
-
-              {hasDetails && <ExpandIndicator open={open} className="mt-1 shrink-0" />}
+              {hasDetails && (
+                <ExpandIndicator open={open} className="col-start-2 row-start-1 justify-self-end self-center md:col-start-3" />
+              )}
             </>
           );
           return (
@@ -53,7 +51,7 @@ export default function Experience() {
               )}
 
               <ExpandablePanel open={open}>
-                <div className="pb-6 md:pl-32">
+                <div className="pb-6 md:pl-7">
                   <p className="max-w-2xl text-[14px] leading-relaxed text-muted-foreground">
                     {job.summary}
                   </p>
