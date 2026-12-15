@@ -117,6 +117,20 @@ try {
   assert.equal(await page.locator("#contact").getByText("Inquiries:", { exact: true }).count(), 0);
   await page.locator('#contact a span[aria-hidden="true"]').filter({ hasText: /^hi@aneeshkrishna\.dev$/ }).waitFor();
   assert.ok(await page.locator("#contact a").evaluate(el => parseFloat(getComputedStyle(el).fontSize)) >= 22);
+  for (const width of [320, 390, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    const label = await page.getByRole("region", { name: "Get in touch" })
+      .getByText("Get in touch", { exact: true }).boundingBox();
+    const email = await page.locator("#contact a").boundingBox();
+    const rows = await page.locator("#projects .divide-y").boundingBox();
+    assert.ok(label && email && rows);
+    const gap = label.y - rows.y - rows.height;
+    assert.ok(gap >= 16 && gap <= 26, `Contact should sit just under the last project: ${width}px, gap ${gap}px`);
+    assert.ok(Math.abs(label.x - rows.x) < 1 && Math.abs(email.x - rows.x) < 1);
+    const lineGap = email.y - label.y - label.height;
+    assert.ok(lineGap >= 0 && lineGap <= 6, "The label and address should read as one block");
+    assert.ok(email.x + email.width <= width);
+  }
   await page.setViewportSize({ width: 390, height: 844 });
   const mobileAmazon = page.locator("#experience article").filter({ hasText: "Amazon" });
   const mobileCompany = await mobileAmazon.getByText("Amazon", { exact: true }).boundingBox();

@@ -8,8 +8,11 @@ const linkClass =
 
 export default function Contact() {
   return (
-    <section id="contact" aria-label="Contact" className="pt-2 pb-16 md:pt-3 md:pb-20">
+    <section id="contact" aria-labelledby="contact-label" className="pt-5 pb-12 md:pt-6 md:pb-16">
       <Container>
+        <p id="contact-label" className="mb-1 text-sm leading-5 text-muted-foreground">
+          Get in touch
+        </p>
         <CopyEmailLink
           label={PROFILE.email}
           onUse={() =>
