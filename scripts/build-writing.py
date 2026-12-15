@@ -19,7 +19,7 @@ def h(value):
 def shell(title, description, path, content, article=False):
     url = ORIGIN + path
     og_type = "article" if article else "website"
-    back = '<span class="breadcrumbs"><a href="/">Aneesh Krishna</a><span aria-hidden="true">/</span><a href="/writing/">All essays</a></span>' if article else '<a href="/">← Aneesh Krishna</a>'
+    back = '<span class="breadcrumbs"><a href="/">Aneesh Krishna</a><span aria-hidden="true">/</span><a href="/writing/">All notes</a></span>' if article else '<a href="/">← Aneesh Krishna</a>'
     preload = '<link rel="preload" href="/writing/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>\n' if article else ""
     return f"""<!doctype html>
 <html lang="en">

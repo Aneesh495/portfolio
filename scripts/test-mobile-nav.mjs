@@ -15,28 +15,9 @@ try {
   await page.route('**/*', route => new URL(route.request().url()).origin === origin
     ? route.continue() : route.abort());
   await page.goto(origin);
-  const header = page.getByRole('banner');
-  const menu = header.getByRole('button', { name: /^(Menu|Close menu)$/ });
-  const projects = header.getByRole('button', { name: 'Projects', exact: true });
-  await menu.press('Enter');
-  await projects.waitFor();
-  assert.equal(await header.getByRole("link").first().innerText(), "Writing");
-  assert.equal(await menu.getAttribute('aria-expanded'), 'true');
-  await projects.press('Escape');
-  assert.equal(await menu.getAttribute('aria-expanded'), 'false', 'Escape should dismiss the mobile menu');
-  assert.equal(await menu.evaluate(button => button === document.activeElement), true, 'focus should return to the menu button');
-  assert.equal(await projects.isVisible(), false);
-
-  await menu.press('Enter');
-  await projects.press('Enter');
-  await page.waitForFunction(() => document.activeElement?.id === 'projects');
-  assert.equal(page.url(), origin + '/');
-  await page.waitForFunction(() => {
-    const top = document.querySelector('#projects').getBoundingClientRect().top;
-    return top >= 0 && top < innerHeight;
-  });
-  assert.equal(await menu.getAttribute('aria-expanded'), 'false', 'a chosen link should close the menu');
-  console.log('Verified keyboard opening, Escape dismissal, focus return and navigation to Projects on mobile.');
+  await page.getByRole("heading", { name: "Aneesh Krishna", exact: true }).waitFor();
+  assert.equal(await page.getByRole("navigation", { name: "Primary" }).count(), 0);
+  assert.equal(await page.getByRole("button", { name: /^(Menu|Close menu)$/ }).count(), 0);
   const palettePage = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await palettePage.route('**/*', route => new URL(route.request().url()).origin === origin
     ? route.continue() : route.abort());
@@ -83,6 +64,13 @@ try {
     await page.setViewportSize({ width, height: 844 });
     const linkRow = await shortcuts.boundingBox();
     const notesRow = await notes.boundingBox();
+    const heading = await hero.getByRole("heading", { name: "Aneesh Krishna", exact: true }).boundingBox();
+    const theme = await hero.getByRole("button", { name: "Toggle theme", exact: true }).boundingBox();
+    assert.ok(heading && theme && notesRow);
+    assert.ok(heading.x + heading.width <= theme.x && Math.abs(theme.x + theme.width - notesRow.x - notesRow.width) < 1);
+    assert.ok(Math.abs(heading.y + heading.height / 2 - theme.y - theme.height / 2) < 1);
+    assert.ok(theme.width >= 44 && theme.height >= 44 && heading.y < 64);
+    assert.equal(await page.getByRole("navigation", { name: "Primary" }).count(), 0);
     assert.ok(linkRow && notesRow && notesRow.y + notesRow.height < linkRow.y, 'Links must sit below Engineering notes');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
   }
@@ -323,9 +311,9 @@ try {
     assert.equal(await page.locator(".essay-neighbors [rel=next]").count(), i < slugs.length - 1 ? 1 : 0);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     const essayNav = page.locator(".site-nav");
-    assert.deepEqual(await essayNav.getByRole("link").allTextContents(), ["Aneesh Krishna", "All essays"]);
+    assert.deepEqual(await essayNav.getByRole("link").allTextContents(), ["Aneesh Krishna", "All notes"]);
     assert.equal(await essayNav.getByRole("link", { name: "Aneesh Krishna", exact: true }).getAttribute("href"), "/");
-    assert.equal(await essayNav.getByRole("link", { name: "All essays", exact: true }).getAttribute("href"), "/writing/");
+    assert.equal(await essayNav.getByRole("link", { name: "All notes", exact: true }).getAttribute("href"), "/writing/");
     const source = page.locator(".meta a");
     assert.notEqual(await source.evaluate(el => getComputedStyle(el).backgroundColor), "rgba(0, 0, 0, 0)");
     assert.equal(await source.evaluate(el => getComputedStyle(el).textDecorationLine), "none");
@@ -345,7 +333,7 @@ try {
     await auditLinks();
   }
 
-  await page.getByRole("link", { name: "All essays", exact: true }).press("Enter");
+  await page.getByRole("link", { name: "All notes", exact: true }).press("Enter");
   await page.waitForURL("**/writing/");
   assert.equal(await page.locator(".essay-list a").count(), 6);
   await page.getByRole("link", { name: "← Aneesh Krishna", exact: true }).click();
@@ -438,18 +426,6 @@ try {
   const staticColor = await staticRow.evaluate(el => getComputedStyle(el).backgroundColor);
   await staticRow.hover();
   assert.equal(await staticRow.evaluate(el => getComputedStyle(el).backgroundColor), staticColor);
-  const desktopNav = page.getByRole("navigation", { name: "Primary" });
-  assert.deepEqual(await desktopNav.locator("a, button").allTextContents(), ["Writing", "Experience", "Projects"]);
-  assert.deepEqual(await desktopNav.getByRole("link").allTextContents(), ["Writing"]);
-  const cleanHome = page.url();
-  const historySize = await page.evaluate(() => history.length);
-  for (const [label, id] of [["Experience", "experience"], ["Projects", "projects"]]) {
-    await desktopNav.getByRole("button", { name: label, exact: true }).click();
-    await page.waitForFunction(id => document.activeElement?.id === id, id);
-    assert.equal(page.url(), cleanHome);
-    assert.equal(await page.evaluate(() => history.length), historySize);
-  }
-  assert.equal(await desktopNav.getByRole("link", { name: "Writing", exact: true }).getAttribute("href"), "/writing/");
   const hit = await cathode.getByRole("button", { name: "Collapse Cathode" }).boundingBox();
   assert.ok(hit && hit.width >= 32 && hit.height >= 32);
   await page.evaluate(async () => {
@@ -457,7 +433,7 @@ try {
     await document.querySelector("#projects img")?.decode();
     window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
   });
-  assert.ok(await desktopNav.evaluate(nav => nav.getBoundingClientRect().bottom <= 0), "Homepage navigation scrolls out of view");
+  assert.ok(await themeButton.evaluate(button => button.getBoundingClientRect().bottom <= 0), "The hero theme toggle scrolls out of view");
   assert.equal(await page.locator("footer").count(), 0);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(origin + "/writing/cinder/");
