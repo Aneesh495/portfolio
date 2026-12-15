@@ -5,7 +5,7 @@ import Hero from "@/components/sections/hero";
 import Projects from "@/components/sections/projects";
 import { useActiveSection } from "@/hooks/use-active-section";
 
-const SECTION_IDS = ["experience", "projects", "contact"] as const;
+const SECTION_IDS = ["experience", "projects"] as const;
 
 export default function Home() {
   const activeId = useActiveSection(SECTION_IDS);
