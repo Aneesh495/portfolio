@@ -76,6 +76,7 @@ try {
   assert.equal(await hero.getByText('CS at Purdue', { exact: true }).count(), 1);
   assert.doesNotMatch(await hero.innerText(), /Incoming @ Optiver|Previously Amazon/);
   assert.deepEqual(await shortcuts.getByRole('link').allTextContents(), ['GitHub', 'LinkedIn', 'Email']);
+  assert.deepEqual(await shortcuts.locator(':scope > span[aria-hidden="true"]').allTextContents(), ['·', '·']);
   assert.match(await shortcuts.getByRole('link', { name: 'Email' }).getAttribute('href'), /^mailto:/);
   assert.equal(await shortcuts.getByRole('link', { name: 'GitHub' }).getAttribute('target'), '_blank');
   for (const width of [320, 390, 1440]) {
@@ -113,6 +114,7 @@ try {
 
 
   assert.equal(await page.locator("#contact h2").count(), 0);
+  assert.equal(await page.locator("#contact").getByText("Inquiries:", { exact: true }).count(), 1);
   await page.locator('#contact a span[aria-hidden="true"]').filter({ hasText: /^hi@aneeshkrishna\.dev$/ }).waitFor();
   assert.ok(await page.locator("#contact a").evaluate(el => parseFloat(getComputedStyle(el).fontSize)) >= 22);
   await page.setViewportSize({ width: 390, height: 844 });
@@ -141,6 +143,31 @@ try {
     return [css.borderTopWidth, css.marginTop];
   }), ["0px", "0px"]);
   assert.ok(!(await page.locator('main').innerText()).includes(String.fromCharCode(0x2014)));
+  await page.getByRole("link", { name: "← Projects", exact: true }).click();
+  await page.waitForURL(origin + "/#projects");
+  await page.waitForFunction(() => {
+    const heading = document.querySelector("#projects h2");
+    if (!heading) return false;
+    const top = heading.getBoundingClientRect().top;
+    return top >= 0 && top < innerHeight / 2 && scrollY > 0;
+  });
+  await page.goto(origin + "/#experience");
+  await page.waitForFunction(() => document.querySelector("#experience h2")?.getBoundingClientRect().top < innerHeight / 2 && scrollY > 0);
+  await page.goto(origin + "/writing/planck/");
+  await page.locator('a[rel="next"]').click();
+  await page.waitForURL(origin + "/writing/splice/");
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const themeAtBottom = await page.evaluate(() => {
+    const before = scrollY;
+    const dark = document.documentElement.classList.contains("dark");
+    document.querySelector("[data-theme-toggle]").click();
+    const result = { before, after: scrollY, changed: dark !== document.documentElement.classList.contains("dark") };
+    document.querySelector("[data-theme-toggle]").click();
+    return result;
+  });
+  assert.ok(themeAtBottom.changed && themeAtBottom.before > 0);
+  assert.equal(themeAtBottom.after, themeAtBottom.before, "Changing theme should not scroll the page");
+  await page.goto(origin + "/writing/");
   const standalone = await browser.newPage({ viewport: { width: 360, height: 760 }, javaScriptEnabled: false });
   await standalone.route('**/*', route => new URL(route.request().url()).origin === origin
     ? route.continue() : route.abort());
@@ -224,11 +251,15 @@ try {
   await copyControl.press("Enter");
   const failure = page.locator(".code-frame .copy-feedback").first();
   await failure.waitFor();
-  assert.notEqual(await failure.boundingBox(), null);
+  const failureBounds = await failure.boundingBox();
+  const codeAfterFailure = await copyControl.locator("..").locator("pre").boundingBox();
+  assert.ok(failureBounds && codeAfterFailure && failureBounds.y >= codeAfterFailure.y + codeAfterFailure.height,
+    "Copy-failure feedback must sit below the code");
   assert.equal(await failure.innerText(), "Copy failed");
   assert.equal(await page.evaluate(() => getSelection()?.toString()), snippet);
   await page.evaluate(() => { delete navigator.clipboard; });
 
+  await page.waitForFunction(() => document.querySelector(".code-frame .copy-feedback")?.hidden);
   const topPadding = await page.locator(".prose pre").first().evaluate(el => parseFloat(getComputedStyle(el).paddingTop));
   assert.ok(topPadding <= 16, "copy control must not make room with a tall top band");
 
@@ -404,6 +435,9 @@ try {
     await scroller.focus();
     await scroller.evaluate(pre => { pre.scrollLeft = pre.scrollWidth; });
     await overflowCue.filter({ hasText: "← Scroll back" }).waitFor();
+    const [cueBox, scrollBox] = await Promise.all([overflowCue.boundingBox(), scroller.boundingBox()]);
+    assert.ok(cueBox && scrollBox && cueBox.y >= scrollBox.y + scrollBox.height,
+      "Scroll hint must not overlap the scrollbar");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
   }
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -416,6 +450,7 @@ try {
   await page.goto(origin + "/writing/cathode/");
   assert.ok((await page.locator(".prose pre").allTextContents()).some(sample => sample.includes("cathode.gif 480 360")));
   assert.match(await page.locator("figcaption").innerText(), /480 × 360/);
+  assert.equal(await page.getByText(/In the GIF generated by the command/).count(), 1);
   console.log("Verified shared theme, clipboard, neighboring essays, link behavior, homepage grid and project artifact.");
 
 } finally {
