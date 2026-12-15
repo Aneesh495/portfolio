@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { Container } from "@/components/layout/page-shell";
 import { useTheme } from "@/components/ui/theme-provider";
@@ -7,7 +7,6 @@ import { cn } from "@/lib/utils";
 const SECTIONS = [
   { id: "experience", label: "Experience" },
   { id: "projects", label: "Selected work" },
-  { id: "contact", label: "Contact" },
 ] as const;
 
 function NavItems({ activeId, onNavigate, mobile }: {
@@ -46,14 +45,6 @@ export default function Navbar({ activeId }: { activeId?: string }) {
   const { theme, setTheme } = useTheme();
   const [open, setOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   const isDark =
     theme === "dark" ||
@@ -70,12 +61,7 @@ export default function Navbar({ activeId }: { activeId?: string }) {
           menuButton.current?.focus();
         }
       }}
-      className={cn(
-        "fixed inset-x-0 top-0 z-50 transition-colors duration-300",
-        scrolled || open
-          ? "border-b border-border bg-background/85 backdrop-blur-md"
-          : "bg-transparent"
-      )}
+      className="relative z-10"
     >
       <Container className="flex h-16 items-center justify-between">
         <nav className="hidden items-center gap-7 md:flex" aria-label="Primary">
@@ -106,7 +92,7 @@ export default function Navbar({ activeId }: { activeId?: string }) {
       </Container>
 
       {open && (
-        <div className="border-t border-border bg-background md:hidden">
+        <div className="absolute inset-x-0 top-full border-y border-border bg-background md:hidden">
           <Container className="flex flex-col gap-2.5 py-3.5">
             <NavItems activeId={activeId} mobile onNavigate={() => setOpen(false)} />
           </Container>

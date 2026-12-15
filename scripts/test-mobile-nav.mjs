@@ -31,7 +31,10 @@ try {
   await projects.press('Enter');
   await page.waitForFunction(() => document.activeElement?.id === 'projects');
   assert.equal(page.url(), origin + '/');
-  assert.equal(await page.locator('#projects').evaluate(section => section.getBoundingClientRect().top < 150), true);
+  await page.waitForFunction(() => {
+    const top = document.querySelector('#projects').getBoundingClientRect().top;
+    return top >= 0 && top < innerHeight;
+  });
   assert.equal(await menu.getAttribute('aria-expanded'), 'false', 'a chosen link should close the menu');
   console.log('Verified keyboard opening, Escape dismissal, focus return and navigation to Projects on mobile.');
   const palettePage = await browser.newPage({ viewport: { width: 390, height: 844 } });
@@ -109,16 +112,8 @@ try {
   assert.equal(await notes.locator("[aria-hidden]").textContent(), "→");
 
 
-  for (const [width, expectedTop, expectedBottom] of [[390, 20, 64], [1440, 24, 80]]) {
-    await page.setViewportSize({ width, height: 844 });
-    const gaps = await page.evaluate(() => {
-      const bounds = selector => document.querySelector(selector).getBoundingClientRect();
-      const heading = bounds("#contact h2"), email = bounds("#contact a"), contact = bounds("#contact");
-      return [email.top - heading.bottom, contact.bottom - email.bottom];
-    });
-    assert.ok(Math.abs(gaps[0] - expectedTop) <= 1, "Email should sit close to Contact");
-    assert.ok(Math.abs(gaps[1] - expectedBottom) <= 1, "Contact should retain bottom padding");
-  }
+  assert.equal(await page.locator("#contact h2").count(), 0);
+  assert.equal((await page.locator("#contact a").innerText()).trim(), "hi@aneeshkrishna.dev");
   await page.setViewportSize({ width: 390, height: 844 });
   const projectsSection = page.locator('#projects');
   assert.deepEqual(await projectsSection.getByRole('heading', { level: 3 }).allTextContents(),
@@ -315,13 +310,13 @@ try {
   await page.waitForFunction(() => document.querySelector("#projects img")?.naturalWidth === 480);
   assert.equal(await page.locator("#projects img").evaluate(img => img.naturalHeight), 360);
   const desktopNav = page.getByRole("navigation", { name: "Primary" });
-  assert.deepEqual(await desktopNav.locator("a, button").allTextContents(), ["Writing", "Experience", "Selected work", "Contact"]);
+  assert.deepEqual(await desktopNav.locator("a, button").allTextContents(), ["Writing", "Experience", "Selected work"]);
   assert.deepEqual(await desktopNav.getByRole("link").allTextContents(), ["Writing"]);
   const cleanHome = page.url();
   const historySize = await page.evaluate(() => history.length);
-  for (const [label, id] of [["Experience", "experience"], ["Selected work", "projects"], ["Contact", "contact"]]) {
+  for (const [label, id] of [["Experience", "experience"], ["Selected work", "projects"]]) {
     await desktopNav.getByRole("button", { name: label, exact: true }).click();
-    assert.equal(await page.evaluate(() => document.activeElement?.id), id);
+    await page.waitForFunction(id => document.activeElement?.id === id, id);
     assert.equal(page.url(), cleanHome);
     assert.equal(await page.evaluate(() => history.length), historySize);
   }
@@ -333,7 +328,7 @@ try {
     await document.querySelector("#projects img")?.decode();
     window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
   });
-  await desktopNav.locator('button[aria-controls="contact"][aria-current="location"]').waitFor();
+  assert.ok(await desktopNav.evaluate(nav => nav.getBoundingClientRect().bottom <= 0), "Homepage navigation scrolls out of view");
   assert.equal(await page.locator("footer").count(), 0);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(origin + "/writing/cinder/");

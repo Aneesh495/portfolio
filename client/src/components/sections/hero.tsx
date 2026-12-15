@@ -11,7 +11,7 @@ const shortcutClass = "rounded-sm py-1 text-[hsl(var(--link))] transition-colors
 
 export default function Hero() {
   return (
-    <section id="home" className="relative pt-24 pb-10 md:pt-28 md:pb-12">
+    <section id="home" className="relative pt-8 pb-10 md:pt-12 md:pb-12">
       <Container>
         <h1 className="font-display text-[2.75rem] leading-[0.95] tracking-tight text-foreground sm:text-6xl md:text-7xl">
           {PROFILE.name}
