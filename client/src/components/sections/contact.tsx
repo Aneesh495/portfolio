@@ -8,7 +8,7 @@ const linkClass =
 
 export default function Contact() {
   return (
-    <section id="contact" aria-labelledby="contact-label" className="pt-5 pb-12 md:pt-6 md:pb-16">
+    <section id="contact" aria-labelledby="contact-label" className="pt-8 pb-12 md:pt-11 md:pb-16">
       <Container>
         <p id="contact-label" className="mb-1 text-sm leading-5 text-muted-foreground">
           Get in touch
