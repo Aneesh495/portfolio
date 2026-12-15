@@ -359,10 +359,9 @@ try {
   const themeIcon = await themeButton.locator("svg").boundingBox();
   const themeHit = await themeButton.boundingBox();
   const expIcon = await page.locator('#experience article button [aria-hidden="true"]').first().boundingBox();
-  const heroArrow = await notes.locator('[aria-hidden="true"]').boundingBox();
-  assert.ok(themeIcon && themeHit && expIcon && heroArrow);
+  assert.ok(themeIcon && themeHit && expIcon);
   const right = ({ x, width }) => x + width;
-  assert.ok(Math.abs(right(heroArrow) - 4 - right(expIcon)) <= 2);
+  assert.ok(Math.abs(1440 - right(themeHit) - 32) < 1);
   assert.ok(themeHit.width >= 44 && themeHit.height >= 44);
   assert.ok(Math.abs((themeIcon.x + themeIcon.width / 2) - (themeHit.x + themeHit.width / 2)) <= 1);
   assert.ok(heroBounds && rowsBounds && Math.abs(heroBounds.x - rowsBounds.x) < 1 &&
