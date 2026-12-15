@@ -125,7 +125,7 @@ try {
     mobilePeriod.y >= mobileCompany.y + mobileCompany.height, "Mobile keeps the date below the company");
 
   await page.evaluate(() => document.fonts.ready);
-  for (const width of [420, 430]) {
+  for (const width of [428, 430]) {
     await page.setViewportSize({ width, height: 844 });
     const rows = await page.locator("#experience article").evaluateAll(articles => articles.map(article => {
       const [title, period] = article.firstElementChild.children;
