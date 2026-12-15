@@ -9,8 +9,7 @@ const linkClass =
 export default function Contact() {
   return (
     <section id="contact" aria-label="Contact" className="pt-2 pb-16 md:pt-3 md:pb-20">
-      <Container className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span className="font-mono text-xs text-muted-foreground">Inquiries:</span>
+      <Container>
         <CopyEmailLink
           label={PROFILE.email}
           onUse={() =>
