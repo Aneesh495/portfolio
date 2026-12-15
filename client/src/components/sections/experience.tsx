@@ -12,7 +12,7 @@ export default function Experience() {
   const { isOpen, toggle } = useExpandedSet();
 
   return (
-    <PageSection id="experience" index="01" title="Experience" className="pt-9 md:pt-12">
+    <PageSection id="experience" title="Experience" className="pt-9 md:pt-12">
       <div className="divide-y divide-border border-y border-border">
         {EXPERIENCES.map((job) => {
           const hasDetails = job.bullets.length > 0 || job.technologies.length > 0;

@@ -10,7 +10,6 @@ export default function Contact() {
   return (
     <PageSection
       id="contact"
-      index="03"
       title="Contact"
       className="pt-6 pb-16 md:pt-8 md:pb-20"
       headingClassName="mb-5 md:mb-6"
