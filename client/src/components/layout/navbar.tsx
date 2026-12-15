@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 const SECTIONS = [
   { id: "experience", label: "Experience" },
-  { id: "projects", label: "Selected work" },
+  { id: "projects", label: "Projects" },
 ] as const;
 
 function NavItems({ activeId, onNavigate, mobile }: {
