@@ -124,6 +124,27 @@ try {
   assert.ok(mobileCompany && mobilePeriod && Math.abs(mobileCompany.x - mobilePeriod.x) < 1 &&
     mobilePeriod.y >= mobileCompany.y + mobileCompany.height, "Mobile keeps the date below the company");
 
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [428, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    const rows = await page.locator("#experience article").evaluateAll(articles => articles.map(article => {
+      const [title, period] = article.firstElementChild.children;
+      const [company, , role] = title.children;
+      const titleBounds = company.getBoundingClientRect();
+      const roleBounds = role.getBoundingClientRect();
+      const periodBounds = period.getBoundingClientRect();
+      return { name: company.textContent, left: titleBounds.x, right: periodBounds.right,
+        grid: getComputedStyle(article.firstElementChild).gridTemplateColumns,
+        y: [titleBounds.y, roleBounds.y, periodBounds.y], height: roleBounds.height, sameLine:
+        Math.abs(titleBounds.y - roleBounds.y) < 2 && Math.abs(titleBounds.y - periodBounds.y) < titleBounds.height &&
+        roleBounds.right <= periodBounds.left && roleBounds.height <= titleBounds.height + 2 };
+    }));
+    assert.equal(rows.length, 5);
+    assert.ok(rows.every(row => row.sameLine && Math.abs(row.left - rows[0].left) < 1 &&
+      Math.abs(row.right - rows[0].right) < 1), "Wider phones keep roles and right-aligned periods on one line at " + width + ": " + JSON.stringify(rows));
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+
   const projectsSection = page.locator('#projects');
   assert.deepEqual(await projectsSection.getByRole('heading', { level: 3 }).allTextContents(),
     ['Stratum OS', 'Cinder', 'Cathode', 'Planck', 'Splice', 'Caissa']);
@@ -205,7 +226,6 @@ try {
   assert.ok((await page.locator(".essay-list .eyebrow").first().innerText()).includes("·"));
   const titles = await page.locator(".essay-list .row-title").allTextContents();
   const slugs = ["stratum", "cinder", "cathode", "planck", "splice", "caissa"];
-  const fields = ["Operating systems", "Compilers", "Graphics", "Assembly", "Unix", "Chess"];
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin });
   const auditLinks = async () => {
     const problems = await page.locator("a[href]").evaluateAll(links => links.flatMap(a => {
@@ -282,7 +302,7 @@ try {
       assert.match(await page.locator(".prose pre code").first().evaluate(el => getComputedStyle(el).fontFamily), /IBM Plex Mono/);
     }
     assert.equal((await page.locator(".mast .eyebrow").textContent()).toLowerCase(),
-      (slugs[i] + " / " + fields[i]).toLowerCase());
+      slugs[i]);
     assert.equal(await page.locator(".meta").innerText(), "Source on GitHub ↗");
     assert.equal(await page.locator(".essay-neighbors [rel=prev]").count(), i > 0 ? 1 : 0);
     assert.equal(await page.locator(".essay-neighbors [rel=next]").count(), i < slugs.length - 1 ? 1 : 0);
@@ -296,7 +316,9 @@ try {
     assert.equal(await source.evaluate(el => getComputedStyle(el).textDecorationLine), "none");
     assert.equal(await essayNav.locator(".nav-tools").getByRole("link").count(), 0);
     assert.equal(await essayNav.locator(".nav-tools").getByRole("button").count(), 1);
-    assert.equal(await page.locator("a.essay-home").getAttribute("href"), "/");
+    const essayHome = page.locator("a.essay-home");
+    assert.equal(await essayHome.innerText(), "← Home");
+    assert.equal(await essayHome.getAttribute("href"), "/");
     assert.equal(await page.locator('script[src="/theme.js?v=2"]').count(), 1);
     assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme), "dark");
     if (await page.locator(".copy-code").count()) {

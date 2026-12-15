@@ -18,10 +18,10 @@ export default function Experience() {
           const hasDetails = job.bullets.length > 0 || job.technologies.length > 0;
           const open = hasDetails && isOpen(job.id);
           const rowClass =
-            "group grid grid-cols-[minmax(0,1fr)_1rem] items-baseline gap-x-4 gap-y-1 py-4 text-left transition-colors md:grid-cols-[minmax(0,1fr)_5rem_1rem] md:gap-x-5 md:py-5";
+            "group grid grid-cols-[minmax(0,1fr)_1rem] items-baseline gap-x-4 gap-y-1 py-4 text-left transition-colors min-[428px]:max-md:grid-cols-[minmax(0,1fr)_auto_1rem] min-[428px]:max-md:gap-x-1.5 md:grid-cols-[minmax(0,1fr)_5rem_1rem] md:gap-x-5 md:py-5";
           const heading = (
             <>
-              <span className="col-start-1 row-start-1 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
+              <span className="col-start-1 row-start-1 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1 min-[428px]:max-md:gap-x-1">
                 <span className="text-[15px] font-semibold text-foreground md:text-base">
                   {job.company}
                 </span>
@@ -31,12 +31,12 @@ export default function Experience() {
                 </span>
               </span>
 
-              <span className="col-start-1 row-start-2 font-mono text-[11px] text-muted-foreground md:col-start-2 md:row-start-1 md:text-right">
+              <span className="col-start-1 row-start-2 font-mono text-[11px] text-muted-foreground min-[428px]:col-start-2 min-[428px]:row-start-1 min-[428px]:text-right">
                 {job.period}
               </span>
 
               {hasDetails && (
-                <ExpandIndicator open={open} className="col-start-2 row-start-1 justify-self-end self-center md:col-start-3" />
+                <ExpandIndicator open={open} className="col-start-2 row-start-1 justify-self-end self-center min-[428px]:col-start-3" />
               )}
             </>
           );
