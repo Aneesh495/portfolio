@@ -45,7 +45,7 @@ export default function Experience() {
           return (
             <article key={job.id}>
               {hasDetails ? (
-                <button type="button" className={rowClass} onClick={() => toggle(job.id)} aria-expanded={open}>
+                <button type="button" className={`${rowClass} hover:bg-secondary/60 focus-visible:bg-secondary/60`} onClick={() => toggle(job.id)} aria-expanded={open}>
                   {heading}
                 </button>
               ) : (
