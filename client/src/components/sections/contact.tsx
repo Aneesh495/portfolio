@@ -4,7 +4,7 @@ import { logEvent } from "@/hooks/useGoogleAnalytics";
 import { PROFILE } from "@/lib/content";
 
 const linkClass =
-  "block w-fit max-w-full break-all text-left font-display text-sm text-muted-foreground transition-colors hover:text-foreground";
+  "block w-fit max-w-full break-all text-left font-display text-2xl tracking-tight text-foreground transition-colors hover:text-muted-foreground sm:text-3xl";
 
 export default function Contact() {
   return (
