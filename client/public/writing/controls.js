@@ -72,11 +72,25 @@ for (const code of document.querySelectorAll(".prose pre > code")) {
       pre.removeAttribute("aria-label");
     }
   };
+  // Wrap only a small overhang; keep horizontal scrolling for genuinely wide samples.
+  const maxWrapOverhang = 64;
+  const updateLayout = () => {
+    frame.removeAttribute("data-soft-wrap");
+    const overhang = pre.scrollWidth - pre.clientWidth;
+    frame.toggleAttribute("data-soft-wrap", overhang > 1 && overhang <= maxWrapOverhang);
+    updateOverflow();
+  };
   pre.addEventListener("scroll", updateOverflow, { passive: true });
-  const resize = new ResizeObserver(updateOverflow);
-  resize.observe(pre);
-  resize.observe(code);
-  updateOverflow();
+  let layoutWidth;
+  const resize = new ResizeObserver(([entry]) => {
+    const width = entry.contentRect.width;
+    if (width === layoutWidth) return;
+    layoutWidth = width;
+    updateLayout();
+  });
+  resize.observe(frame);
+  document.fonts?.ready.then(updateLayout);
+  updateLayout();
   let reset;
   copy.addEventListener("click", async () => {
     clearTimeout(reset);
