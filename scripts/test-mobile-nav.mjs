@@ -322,9 +322,9 @@ try {
     assert.equal(await source.evaluate(el => getComputedStyle(el).textDecorationLine), "none");
     assert.equal(await essayNav.locator(".nav-tools").getByRole("link").count(), 0);
     assert.equal(await essayNav.locator(".nav-tools").getByRole("button").count(), 1);
-    const essayHome = page.locator("a.essay-home");
-    assert.equal(await essayHome.innerText(), "← Home");
-    assert.equal(await essayHome.getAttribute("href"), "/");
+    const foot = page.locator("footer.foot");
+    assert.equal(await foot.locator('a[href="/"]').count(), 0, "The bottom should only link to adjacent notes");
+    assert.equal(await foot.getByRole("link").count(), i === 0 || i === slugs.length - 1 ? 1 : 2);
     assert.equal(await page.locator('script[src="/theme.js?v=2"]').count(), 1);
     assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme), "dark");
     if (await page.locator(".copy-code").count()) {
