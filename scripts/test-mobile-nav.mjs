@@ -114,10 +114,16 @@ try {
 
 
   assert.equal(await page.locator("#contact h2").count(), 0);
-  assert.equal(await page.locator("#contact").getByText("Inquiries:", { exact: true }).count(), 1);
+  assert.equal(await page.locator("#contact").getByText("Inquiries:", { exact: true }).count(), 0);
   await page.locator('#contact a span[aria-hidden="true"]').filter({ hasText: /^hi@aneeshkrishna\.dev$/ }).waitFor();
   assert.ok(await page.locator("#contact a").evaluate(el => parseFloat(getComputedStyle(el).fontSize)) >= 22);
   await page.setViewportSize({ width: 390, height: 844 });
+  const mobileAmazon = page.locator("#experience article").filter({ hasText: "Amazon" });
+  const mobileCompany = await mobileAmazon.getByText("Amazon", { exact: true }).boundingBox();
+  const mobilePeriod = await mobileAmazon.getByText("2026", { exact: true }).boundingBox();
+  assert.ok(mobileCompany && mobilePeriod && Math.abs(mobileCompany.x - mobilePeriod.x) < 1 &&
+    mobilePeriod.y >= mobileCompany.y + mobileCompany.height, "Mobile keeps the date below the company");
+
   const projectsSection = page.locator('#projects');
   assert.deepEqual(await projectsSection.getByRole('heading', { level: 3 }).allTextContents(),
     ['Stratum OS', 'Cinder', 'Cathode', 'Planck', 'Splice', 'Caissa']);
@@ -333,6 +339,25 @@ try {
   assert.ok(themeHit.width >= 36 && themeHit.height >= 36);
   assert.ok(heroBounds && rowsBounds && Math.abs(heroBounds.x - rowsBounds.x) < 1 &&
     Math.abs(heroBounds.width - rowsBounds.width) < 1 && heroBounds.width < 840);
+  const firstProjectTitle = await projectsSection.getByRole("heading", { name: "Stratum OS" }).boundingBox();
+  assert.ok(firstProjectTitle);
+  const experienceDates = [];
+  for (const [name, period] of [["Optiver", "Incoming"], ["Amazon", "2026"],
+    ["Caterpillar", "2025"], ["Mercor", "2025"], ["Stealth Startup", "2024"]]) {
+    const row = page.locator("#experience article").filter({ hasText: name });
+    const company = await row.getByText(name, { exact: true }).boundingBox();
+    const date = await row.getByText(period, { exact: true }).boundingBox();
+    assert.ok(company && date && Math.abs(company.x - firstProjectTitle.x) < 1,
+      name + " should share the project title rail");
+    assert.ok(date.x > company.x + company.width && right(date) < expIcon.x &&
+      Math.abs(date.y - company.y) < company.height, "Dates sit in the right rail on desktop");
+    experienceDates.push(right(date));
+  }
+  assert.ok(experienceDates.every(value => Math.abs(value - experienceDates[0]) < 1));
+  const contactEmail = page.locator("#contact a");
+  const contactBounds = await contactEmail.boundingBox();
+  assert.ok(contactBounds && Math.abs(contactBounds.x - firstProjectTitle.x) < 1);
+  assert.equal(await contactEmail.evaluate(el => getComputedStyle(el).fontStyle), "italic");
   const cathode = projectsSection.locator("article").filter({ has: page.getByRole("heading", { name: "Cathode", exact: true }) });
   const frame = cathode.locator("img");
   assert.equal(await frame.count(), 0);
