@@ -67,9 +67,12 @@ try {
     const heading = await hero.getByRole("heading", { name: "Aneesh Krishna", exact: true }).boundingBox();
     const theme = await hero.getByRole("button", { name: "Toggle theme", exact: true }).boundingBox();
     assert.ok(heading && theme && notesRow);
-    assert.ok(heading.x + heading.width <= theme.x && Math.abs(theme.x + theme.width - notesRow.x - notesRow.width) < 1);
-    assert.ok(Math.abs(heading.y + heading.height / 2 - theme.y - theme.height / 2) < 1);
-    assert.ok(theme.width >= 44 && theme.height >= 44 && heading.y < 64);
+    const rightGutter = width >= 768 ? 32 : 16;
+    const topGutter = width >= 768 ? 20 : 8;
+    assert.ok(Math.abs(width - theme.x - theme.width - rightGutter) < 1);
+    assert.ok(Math.abs(theme.y - topGutter) < 1 && theme.y < heading.y);
+    assert.ok(theme.width >= 44 && theme.height >= 44 && heading.y < 68);
+    if (width < 768) assert.ok(theme.y + theme.height <= heading.y);
     assert.equal(await page.getByRole("navigation", { name: "Primary" }).count(), 0);
     assert.ok(linkRow && notesRow && notesRow.y + notesRow.height < linkRow.y, 'Links must sit below Engineering notes');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
@@ -359,9 +362,9 @@ try {
   const heroArrow = await notes.locator('[aria-hidden="true"]').boundingBox();
   assert.ok(themeIcon && themeHit && expIcon && heroArrow);
   const right = ({ x, width }) => x + width;
-  assert.ok(Math.abs(right(themeIcon) - right(expIcon)) <= 2);
-  assert.ok(Math.abs(right(themeIcon) - (right(heroArrow) - 4)) <= 2);
-  assert.ok(themeHit.width >= 36 && themeHit.height >= 36);
+  assert.ok(Math.abs(right(heroArrow) - 4 - right(expIcon)) <= 2);
+  assert.ok(themeHit.width >= 44 && themeHit.height >= 44);
+  assert.ok(Math.abs((themeIcon.x + themeIcon.width / 2) - (themeHit.x + themeHit.width / 2)) <= 1);
   assert.ok(heroBounds && rowsBounds && Math.abs(heroBounds.x - rowsBounds.x) < 1 &&
     Math.abs(heroBounds.width - rowsBounds.width) < 1 && heroBounds.width < 840);
   const firstProjectTitle = await projectsSection.getByRole("heading", { name: "Stratum OS" }).boundingBox();
