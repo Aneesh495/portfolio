@@ -19,7 +19,7 @@ export default function Projects() {
           const open = isOpen(project.title);
           return (
             <article key={project.title}>
-              <div className="relative -mx-2 flex items-center justify-between gap-3 rounded-md py-4 pl-2 pr-[3.25rem] transition-colors hover:bg-secondary/60 focus-within:bg-secondary/60 sm:pr-14 md:py-5">
+              <div className="relative -mx-2 flex items-center justify-between gap-3 rounded-md py-4 pl-2 pr-[3.25rem] transition-colors [@media(hover:hover)]:hover:bg-secondary/60 [&:has(:focus-visible)]:bg-secondary/60 sm:pr-14 md:py-5">
                 <div className="flex min-w-0 items-baseline gap-3">
                   <h3 className="text-lg font-medium tracking-tight text-foreground md:text-xl">
                     {project.title}
