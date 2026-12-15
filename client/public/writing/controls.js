@@ -54,7 +54,11 @@ for (const code of document.querySelectorAll(".prose pre > code")) {
   overflow.className = "code-overflow";
   overflow.setAttribute("aria-hidden", "true");
   overflow.hidden = true;
-  frame.prepend(status, feedback, copy, overflow);
+  const meta = document.createElement("div");
+  meta.className = "code-meta";
+  meta.append(feedback, overflow);
+  frame.prepend(status, copy);
+  frame.append(meta);
   const updateOverflow = () => {
     const max = pre.scrollWidth - pre.clientWidth;
     const scrollable = max > 1;

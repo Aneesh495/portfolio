@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import CopyEmailLink from "@/components/fx/copy-email-link";
 import { Container } from "@/components/layout/page-shell";
 import { PROFILE } from "@/lib/content";
@@ -6,6 +7,8 @@ const LINKS = [
   { href: PROFILE.github, label: "GitHub" },
   { href: PROFILE.linkedin, label: "LinkedIn" },
 ];
+
+const shortcutSeparator = <span aria-hidden="true" className="text-muted-foreground">·</span>;
 
 const shortcutClass = "rounded-sm py-1 text-[hsl(var(--link))] transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
@@ -33,18 +36,21 @@ export default function Hero() {
           <span aria-hidden="true" className="pr-1 text-xl text-[hsl(var(--link))] transition-transform group-hover:translate-x-0.5 group-hover:text-foreground">→</span>
         </a>
 
-        <nav aria-label="Portfolio links" className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px]">
-          {LINKS.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={shortcutClass}
-            >
-              {link.label}
-            </a>
+        <nav aria-label="Portfolio links" className="mt-6 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-[13px]">
+          {LINKS.map((link, index) => (
+            <Fragment key={link.label}>
+              {index > 0 && shortcutSeparator}
+              <a
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={shortcutClass}
+              >
+                {link.label}
+              </a>
+            </Fragment>
           ))}
+          {shortcutSeparator}
           <CopyEmailLink label="Email" className={shortcutClass} />
         </nav>
       </Container>
