@@ -99,7 +99,7 @@ def build():
         case = essay.get("repo", slug)
         content = f"""<main id="main"><article>
 <header class="mast">
-<div class="eyebrow">{h(project)} / {h(essay["field"])}</div>
+<div class="eyebrow">{h(project)}</div>
 <h1>{h(title)}</h1>
 <p class="dek">{h(description)}</p>
 <div class="meta"><a href="https://github.com/Aneesh495/{h(case)}" target="_blank" rel="noopener noreferrer">Source on GitHub ↗</a></div>
@@ -107,7 +107,7 @@ def build():
 <div class="prose">
 {rendered}</div>
 </article></main>
-<footer class="foot"><nav class="essay-neighbors" aria-label="Adjacent essays">{prev}{following}</nav><a class="essay-home" href="/">Aneesh Krishna · Portfolio →</a></footer>"""
+<footer class="foot"><nav class="essay-neighbors" aria-label="Adjacent essays">{prev}{following}</nav><a class="essay-home" href="/">← Home</a></footer>"""
         target = OUT / slug / "index.html"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(shell(title, description, path, content, article=True), encoding="utf-8")
