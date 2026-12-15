@@ -114,6 +114,7 @@ try {
 
   assert.equal(await page.locator("#contact h2").count(), 0);
   await page.locator('#contact a span[aria-hidden="true"]').filter({ hasText: /^hi@aneeshkrishna\.dev$/ }).waitFor();
+  assert.ok(await page.locator("#contact a").evaluate(el => parseFloat(getComputedStyle(el).fontSize)) >= 22);
   await page.setViewportSize({ width: 390, height: 844 });
   const projectsSection = page.locator('#projects');
   assert.deepEqual(await projectsSection.getByRole('heading', { level: 3 }).allTextContents(),
@@ -309,6 +310,23 @@ try {
   await frame.scrollIntoViewIfNeeded();
   await page.waitForFunction(() => document.querySelector("#projects img")?.naturalWidth === 480);
   assert.equal(await page.locator("#projects img").evaluate(img => img.naturalHeight), 360);
+  // Desktop pointer feedback must distinguish expandable entries from static text.
+  await page.mouse.move(1, 1);
+  const experienceToggle = page.locator("#experience article > button").first();
+  const projectRow = page.locator("#projects article > div").first();
+  for (const row of [experienceToggle, projectRow]) {
+    const idle = await row.evaluate(el => getComputedStyle(el).backgroundColor);
+    await row.hover();
+    await row.evaluate(async (el, before) => {
+      await Promise.all(el.getAnimations().map(animation => animation.finished.catch(() => {})));
+      if (getComputedStyle(el).backgroundColor === before) throw new Error("Expandable row has no hover feedback");
+    }, idle);
+    await page.mouse.move(1, 1);
+  }
+  const staticRow = page.locator("#experience article").filter({ hasText: "Optiver" }).locator(":scope > div");
+  const staticColor = await staticRow.evaluate(el => getComputedStyle(el).backgroundColor);
+  await staticRow.hover();
+  assert.equal(await staticRow.evaluate(el => getComputedStyle(el).backgroundColor), staticColor);
   const desktopNav = page.getByRole("navigation", { name: "Primary" });
   assert.deepEqual(await desktopNav.locator("a, button").allTextContents(), ["Writing", "Experience", "Selected work"]);
   assert.deepEqual(await desktopNav.getByRole("link").allTextContents(), ["Writing"]);
