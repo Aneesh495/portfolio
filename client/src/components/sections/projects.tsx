@@ -19,7 +19,7 @@ export default function Projects() {
           const open = isOpen(project.title);
           return (
             <article key={project.title}>
-              <div className="relative flex items-center justify-between gap-3 py-4 pr-11 transition-colors hover:bg-secondary/60 focus-within:bg-secondary/60 sm:pr-12 md:py-5">
+              <div className="relative -mx-2 flex items-center justify-between gap-3 rounded-md py-4 pl-2 pr-[3.25rem] transition-colors hover:bg-secondary/60 focus-within:bg-secondary/60 sm:pr-14 md:py-5">
                 <div className="flex min-w-0 items-baseline gap-3">
                   <h3 className="text-lg font-medium tracking-tight text-foreground md:text-xl">
                     {project.title}
@@ -31,7 +31,7 @@ export default function Projects() {
                 <button
                   type="button"
                   onClick={() => toggle(project.title)}
-                  className="group absolute inset-0 z-10 flex w-full items-center justify-end rounded-sm pr-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  className="group absolute inset-0 z-10 flex w-full items-center justify-end rounded-md pr-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   aria-label={open ? `Collapse ${project.title}` : `Expand ${project.title}`}
                   aria-expanded={open}
                 >

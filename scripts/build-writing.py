@@ -29,7 +29,8 @@ def shell(title, description, path, content, article=False):
 <title>{h(title)} | Aneesh Krishna</title>
 <meta name="description" content="{h(description)}">
 <link rel="canonical" href="{h(url)}">
-<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/favicon-press.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon-press.png">
 <script src="/theme.js?v=2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

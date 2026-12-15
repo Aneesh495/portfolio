@@ -17,7 +17,7 @@ export default function Experience() {
         {EXPERIENCES.map((job) => {
           const hasDetails = job.bullets.length > 0 || job.technologies.length > 0;
           const open = hasDetails && isOpen(job.id);
-          const rowClass = "group flex w-full items-start gap-6 py-4 text-left transition-colors md:gap-8 md:py-5";
+          const rowClass = "group flex items-start gap-6 py-4 text-left transition-colors md:gap-8 md:py-5";
           const heading = (
             <>
               <span className="hidden w-24 shrink-0 pt-0.5 font-mono text-[11px] leading-relaxed text-muted-foreground md:block">
@@ -45,7 +45,7 @@ export default function Experience() {
           return (
             <article key={job.id}>
               {hasDetails ? (
-                <button type="button" className={`${rowClass} hover:bg-secondary/60 focus-visible:bg-secondary/60`} onClick={() => toggle(job.id)} aria-expanded={open}>
+                <button type="button" className={`${rowClass} -mx-2 w-[calc(100%+1rem)] rounded-md px-2 hover:bg-secondary/60 focus-visible:bg-secondary/60`} onClick={() => toggle(job.id)} aria-expanded={open}>
                   {heading}
                 </button>
               ) : (
