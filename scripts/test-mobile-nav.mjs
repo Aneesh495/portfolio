@@ -331,6 +331,16 @@ try {
     }, idle);
     await page.mouse.move(1, 1);
   }
+  await page.getByRole("button", { name: "Expand Splice", exact: true }).click();
+  await page.getByRole("button", { name: "Collapse Splice", exact: true }).click();
+  await page.mouse.move(1, 1);
+  const spliceRow = page.getByRole("button", { name: "Expand Splice", exact: true }).locator("..");
+  const pointerState = await spliceRow.evaluate(async el => {
+    await Promise.all(el.getAnimations().map(animation => animation.finished.catch(() => {})));
+    return { background: getComputedStyle(el).backgroundColor, focused: el.contains(document.activeElement) };
+  });
+  assert.equal(pointerState.focused, true, "Pointer interaction must not blur the control");
+  assert.equal(pointerState.background, "rgba(0, 0, 0, 0)", "Mouse highlight should clear after leaving a clicked row");
   const staticRow = page.locator("#experience article").filter({ hasText: "Optiver" }).locator(":scope > div");
   const staticColor = await staticRow.evaluate(el => getComputedStyle(el).backgroundColor);
   await staticRow.hover();
