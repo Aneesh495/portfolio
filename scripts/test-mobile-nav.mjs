@@ -124,6 +124,24 @@ try {
   assert.ok(mobileCompany && mobilePeriod && Math.abs(mobileCompany.x - mobilePeriod.x) < 1 &&
     mobilePeriod.y >= mobileCompany.y + mobileCompany.height, "Mobile keeps the date below the company");
 
+  for (const width of [420, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    const rows = await page.locator("#experience article").evaluateAll(articles => articles.map(article => {
+      const [title, period] = article.firstElementChild.children;
+      const [company, , role] = title.children;
+      const titleBounds = company.getBoundingClientRect();
+      const roleBounds = role.getBoundingClientRect();
+      const periodBounds = period.getBoundingClientRect();
+      return { left: titleBounds.x, right: periodBounds.right, sameLine:
+        Math.abs(titleBounds.y - roleBounds.y) < 2 && Math.abs(titleBounds.y - periodBounds.y) < titleBounds.height &&
+        roleBounds.right <= periodBounds.left };
+    }));
+    assert.equal(rows.length, 5);
+    assert.ok(rows.every(row => row.sameLine && Math.abs(row.left - rows[0].left) < 1 &&
+      Math.abs(row.right - rows[0].right) < 1), "Wider phones keep roles and right-aligned periods on one line at " + width);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+
   const projectsSection = page.locator('#projects');
   assert.deepEqual(await projectsSection.getByRole('heading', { level: 3 }).allTextContents(),
     ['Stratum OS', 'Cinder', 'Cathode', 'Planck', 'Splice', 'Caissa']);
