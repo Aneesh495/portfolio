@@ -323,9 +323,9 @@ try {
     assert.equal(await page.locator(".essay-neighbors [rel=next]").count(), i < slugs.length - 1 ? 1 : 0);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     const essayNav = page.locator(".site-nav");
-    assert.deepEqual(await essayNav.getByRole("link").allTextContents(), ["Aneesh Krishna", "All essays"]);
+    assert.deepEqual(await essayNav.getByRole("link").allTextContents(), ["Aneesh Krishna", "All notes"]);
     assert.equal(await essayNav.getByRole("link", { name: "Aneesh Krishna", exact: true }).getAttribute("href"), "/");
-    assert.equal(await essayNav.getByRole("link", { name: "All essays", exact: true }).getAttribute("href"), "/writing/");
+    assert.equal(await essayNav.getByRole("link", { name: "All notes", exact: true }).getAttribute("href"), "/writing/");
     const source = page.locator(".meta a");
     assert.notEqual(await source.evaluate(el => getComputedStyle(el).backgroundColor), "rgba(0, 0, 0, 0)");
     assert.equal(await source.evaluate(el => getComputedStyle(el).textDecorationLine), "none");
@@ -345,7 +345,7 @@ try {
     await auditLinks();
   }
 
-  await page.getByRole("link", { name: "All essays", exact: true }).press("Enter");
+  await page.getByRole("link", { name: "All notes", exact: true }).press("Enter");
   await page.waitForURL("**/writing/");
   assert.equal(await page.locator(".essay-list a").count(), 6);
   await page.getByRole("link", { name: "← Aneesh Krishna", exact: true }).click();
