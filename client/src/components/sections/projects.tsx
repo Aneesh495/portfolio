@@ -40,10 +40,10 @@ export default function Projects() {
                 <div className="relative z-20 flex shrink-0 items-center gap-2.5 sm:gap-3">
                   <a
                     href={project.essay}
-                    aria-label={`Read about ${project.title}`}
+                    aria-label={`Read about ${project.title} (Notes)`}
                     className="text-[13px] text-muted-foreground transition-colors hover:text-foreground"
                   >
-                    Essay
+                    Notes
                   </a>
                   {project.href && (
                     <a
