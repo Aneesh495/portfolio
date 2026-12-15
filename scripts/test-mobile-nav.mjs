@@ -119,7 +119,7 @@ try {
   const projectsSection = page.locator('#projects');
   assert.deepEqual(await projectsSection.getByRole('heading', { level: 3 }).allTextContents(),
     ['Stratum OS', 'Cinder', 'Cathode', 'Planck', 'Splice', 'Caissa']);
-  assert.equal(await projectsSection.getByRole('link', { name: /^Read about / }).count(), 6);
+  assert.deepEqual(await projectsSection.getByRole('link', { name: /^Read about / }).allTextContents(), Array(6).fill('Notes'));
   for (const row of await projectsSection.locator("article").all()) {
     assert.equal(await row.getByRole("button").count(), 1);
     assert.equal(await row.getByRole("button").locator("a").count(), 0);
@@ -316,7 +316,15 @@ try {
   const projectRow = page.locator("#projects article > div").first();
   for (const row of [experienceToggle, projectRow]) {
     const idle = await row.evaluate(el => getComputedStyle(el).backgroundColor);
-    await row.hover();
+    const bounds = await row.evaluate(el => {
+      const { left, right } = el.getBoundingClientRect();
+      const rail = el.closest("article").getBoundingClientRect();
+      return { left, right, railLeft: rail.left, railRight: rail.right, radius: parseFloat(getComputedStyle(el).borderTopLeftRadius) };
+    });
+    assert.ok(bounds.railLeft - bounds.left >= 7, "Hover background needs left breathing room");
+    assert.ok(bounds.right - bounds.railRight >= 7, "Hover background needs right breathing room");
+    assert.ok(bounds.radius >= 4, "Hover background should have rounded corners");
+    await row.hover({ position: { x: 3, y: 20 } });
     await row.evaluate(async (el, before) => {
       await Promise.all(el.getAnimations().map(animation => animation.finished.catch(() => {})));
       if (getComputedStyle(el).backgroundColor === before) throw new Error("Expandable row has no hover feedback");
