@@ -47,7 +47,7 @@ export const EXPERIENCES = [
   {
     id: "mercor",
     company: "Mercor",
-    role: "AI Evaluation",
+    role: "AI Engineer",
     period: "2025",
     location: "AI / Alignment",
     summary: "Preference learning and code-model evaluation",
