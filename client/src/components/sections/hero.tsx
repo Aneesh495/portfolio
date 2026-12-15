@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import ThemeToggle from "@/components/ui/theme-toggle";
 import CopyEmailLink from "@/components/fx/copy-email-link";
 import { Container } from "@/components/layout/page-shell";
 import { PROFILE } from "@/lib/content";
@@ -14,11 +15,14 @@ const shortcutClass = "rounded-sm py-1 text-[hsl(var(--link))] transition-colors
 
 export default function Hero() {
   return (
-    <section id="home" className="relative pt-8 pb-10 md:pt-12 md:pb-12">
+    <section id="home" className="relative pt-10 pb-10 md:pt-14 md:pb-12">
       <Container>
-        <h1 className="font-display text-[2.75rem] leading-[0.95] tracking-tight text-foreground sm:text-6xl md:text-7xl">
-          {PROFILE.name}
-        </h1>
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+          <h1 className="font-display text-[clamp(2rem,11vw,2.75rem)] leading-[0.95] tracking-tight text-foreground sm:text-6xl md:text-7xl">
+            {PROFILE.name}
+          </h1>
+          <ThemeToggle />
+        </div>
 
         <p className="mt-6 text-[17px] leading-relaxed text-muted-foreground md:text-lg">
           CS at Purdue
