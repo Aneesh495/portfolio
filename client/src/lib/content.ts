@@ -45,19 +45,6 @@ export const EXPERIENCES = [
     technologies: ["PyTorch", "Kubernetes", "Azure", "MLOps"],
   },
   {
-    id: "mercor",
-    company: "Mercor",
-    role: "AI Engineer",
-    period: "2025",
-    location: "AI / Alignment",
-    summary: "Preference learning and code-model evaluation",
-    bullets: [
-      "RLHF pipeline from preference data through model training",
-      "Sandboxed off-host execution and scoring of generated code",
-    ],
-    technologies: ["Python", "RLHF", "LLMs"],
-  },
-  {
     id: "stealth",
     company: "Stealth Startup",
     role: "Multiplayer Engineering",
