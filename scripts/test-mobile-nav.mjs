@@ -144,7 +144,7 @@ try {
         Math.abs(titleBounds.y - roleBounds.y) < 2 && Math.abs(titleBounds.y - periodBounds.y) < titleBounds.height &&
         roleBounds.right <= periodBounds.left && roleBounds.height <= titleBounds.height + 2 };
     }));
-    assert.equal(rows.length, 5);
+    assert.deepEqual(rows.map(row => row.name), ["Optiver", "Amazon", "Caterpillar", "Stealth Startup"]);
     assert.ok(rows.every(row => row.sameLine && Math.abs(row.left - rows[0].left) < 1 &&
       Math.abs(row.right - rows[0].right) < 1), "Wider phones keep roles and right-aligned periods on one line at " + width + ": " + JSON.stringify(rows));
   }
@@ -376,9 +376,10 @@ try {
     Math.abs(heroBounds.width - rowsBounds.width) < 1 && heroBounds.width < 840);
   const firstProjectTitle = await projectsSection.getByRole("heading", { name: "Stratum OS" }).boundingBox();
   assert.ok(firstProjectTitle);
+  assert.equal(await page.locator("#experience article").count(), 4);
   const experienceDates = [];
   for (const [name, period] of [["Optiver", "Incoming"], ["Amazon", "2026"],
-    ["Caterpillar", "2025"], ["Mercor", "2025"], ["Stealth Startup", "2024"]]) {
+    ["Caterpillar", "2025"], ["Stealth Startup", "2024"]]) {
     const row = page.locator("#experience article").filter({ hasText: name });
     const company = await row.getByText(name, { exact: true }).boundingBox();
     const date = await row.getByText(period, { exact: true }).boundingBox();
