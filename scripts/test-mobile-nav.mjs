@@ -74,6 +74,18 @@ try {
     if (width < 768) assert.ok(theme.y + theme.height <= heading.y);
     assert.equal(await page.getByRole("navigation", { name: "Primary" }).count(), 0);
     assert.ok(linkRow && notesRow && notesRow.y + notesRow.height < linkRow.y, 'Links must sit below Engineering notes');
+    const experienceHeading = await page.locator("#experience h2").boundingBox();
+    const experienceRows = await page.locator("#experience .divide-y").boundingBox();
+    const projectsHeading = await page.locator("#projects h2").boundingBox();
+    assert.ok(experienceHeading && experienceRows && projectsHeading);
+    const heroGap = experienceHeading.y - linkRow.y - linkRow.height;
+    const projectsGap = projectsHeading.y - experienceRows.y - experienceRows.height;
+    const expectedHeroGap = width >= 768 ? 72 : 56;
+    const expectedProjectsGap = width >= 768 ? 88 : 68;
+    assert.ok(Math.abs(heroGap - expectedHeroGap) <= 1,
+      `Hero-to-experience gap at ${width}px: ${heroGap}px`);
+    assert.ok(Math.abs(projectsGap - expectedProjectsGap) <= 1,
+      `Experience-to-projects gap at ${width}px: ${projectsGap}px`);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
   }
   await page.setViewportSize({ width: 390, height: 844 });

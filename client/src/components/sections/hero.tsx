@@ -15,7 +15,7 @@ const shortcutClass = "rounded-sm py-1 text-[hsl(var(--link))] transition-colors
 
 export default function Hero() {
   return (
-    <section id="home" className="relative pt-14 pb-10 md:pb-12">
+    <section id="home" className="relative pt-14 pb-7 md:pb-9">
       <Container className="pointer-events-none absolute inset-x-0 top-2 z-10 flex justify-end md:top-5">
         <ThemeToggle />
       </Container>
