@@ -144,7 +144,7 @@ try {
         Math.abs(titleBounds.y - roleBounds.y) < 2 && Math.abs(titleBounds.y - periodBounds.y) < titleBounds.height &&
         roleBounds.right <= periodBounds.left && roleBounds.height <= titleBounds.height + 2 };
     }));
-    assert.equal(rows.length, 5);
+    assert.deepEqual(rows.map(row => row.name), ["Optiver", "Amazon", "Caterpillar", "Stealth Startup"]);
     assert.ok(rows.every(row => row.sameLine && Math.abs(row.left - rows[0].left) < 1 &&
       Math.abs(row.right - rows[0].right) < 1), "Wider phones keep roles and right-aligned periods on one line at " + width + ": " + JSON.stringify(rows));
   }
