@@ -328,10 +328,30 @@ try {
     assert.equal(await diagram.count(), expectedDiagram ? 1 : 0);
     if (expectedDiagram) {
       assert.equal(await page.getByRole("img", {name: expectedDiagram, exact: true}).count(), 1);
-      const bounds = await diagram.boundingBox();
-      const proseBounds = await page.locator(".prose").boundingBox();
-      assert.ok(bounds && proseBounds && bounds.x >= proseBounds.x && bounds.x + bounds.width <= proseBounds.x + proseBounds.width + 1);
+      const originalViewport = page.viewportSize();
+      for (const width of [390, 1440]) {
+        await page.setViewportSize({width, height: 900});
+        const bounds = await diagram.boundingBox();
+        const proseBounds = await page.locator(".prose").boundingBox();
+        const caption = page.locator(".technical-diagram + figcaption");
+        const cap = await caption.boundingBox();
+        assert.ok(bounds && proseBounds && cap && Math.abs(bounds.x - proseBounds.x) <= 1 &&
+          Math.abs(bounds.width - proseBounds.width) <= 1 && Math.abs(cap.x - bounds.x) <= 1 &&
+          Math.abs(cap.width - bounds.width) <= 1, "Technical figure and caption share prose grid");
+        const style = await caption.evaluate(el => {const s = getComputedStyle(el);return [s.textAlign,s.fontFamily,s.fontSize,s.lineHeight];});
+        assert.equal(style[0], "left");assert.match(style[1], /^Newsreader/);
+        if (width === 1440) assert.ok(cap.height <= parseFloat(style[3]) + 1, "Desktop caption should occupy one line");
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+      }
+      await page.setViewportSize(originalViewport);
       assert.equal(await diagram.locator("desc").count(), 1);
+      if (slugs[i] === "planck") {
+        assert.equal(await page.locator(".prose pre").filter({hasText: "word bits"}).count(), 0);
+        assert.equal(await page.locator(".prose p code").filter({hasText: /^imm\[4:1\]$/}).count(), 1);
+        assert.equal(await page.locator(".technical-diagram + figcaption code").count(), 0);
+      } else {
+        assert.equal(await diagram.locator("text").filter({hasText: "head = new tail"}).getAttribute("x"), "14");
+      }
     }
     const proseFont = await page.locator(".prose p").first().evaluate(el => getComputedStyle(el).fontFamily);
     assert.match(proseFont, /^Newsreader/);

@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="/portfolio-palette.css">
 <link rel="preload" href="/writing/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/writing/essays-8b302290.css">
+<link rel="stylesheet" href="/writing/essays-666de826.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Instrument+Serif:ital@0;1&amp;family=Inter:wght@400;500;600&amp;display=swap">
 <script src="/writing-prefetch.js" defer></script>
 <script src="/writing/controls-33fc1630.js" defer></script>
@@ -52,10 +52,8 @@ done:
 <p>One place the size decision gets interesting is <code>li</code>, shorthand for putting a number in a register. A small literal fits in one instruction. A literal like <code>0x1800</code> takes two. The first loads <code>0x2000</code>; the second adds <code>-2048</code>. That looks like a strange route to <code>0x1800</code> until you notice that the add treats its twelve-bit operand as signed: the bottom twelve bits <code>0x800</code> mean minus 2048, not plus 2048. Starting from <code>0x1000</code> would land at <code>0x0800</code>. For a known literal, Planck makes the same size decision each time it reads the line. Put that literal between the branch and <code>done</code>, and the label moves by eight bytes, although the source only grew by one line.</p>
 <h2 id="eight-scattered-across-a-word">Eight, scattered across a word</h2>
 <p>The guest recognizes <code>t2</code> and <code>t3</code> only as register numbers 7 and 28. The <a href="https://github.com/Aneesh495/planck/blob/605cffaf52d67a5f29db4128f2aa821ac202c6d3/src/core/bits.asm#L224-L252" target="_blank" rel="noopener noreferrer">branch packer</a> puts those numbers and the branch selector into a 32-bit instruction. The offset gets the spaces that are left. This is the B-type layout, from the high end of the word to the low end:</p>
-<pre class="text"><code>word bits  31   30:25   24:20  19:15  14:12   11:8    7    6:0
-field      i12  i10:5    rs2    rs1   funct3  i4:1   i11  opcode</code></pre>
 <figure>
-<svg xmlns="http://www.w3.org/2000/svg" class="technical-diagram" viewBox="0 0 544 286" role="img" aria-labelledby="planck-btype-title" aria-describedby="planck-btype-desc">
+<svg xmlns="http://www.w3.org/2000/svg" class="technical-diagram" viewBox="13 0 518 253" role="img" aria-labelledby="planck-btype-title" aria-describedby="planck-btype-desc">
   <title id="planck-btype-title">RISC-V B-type encoding of bge t2, t3, +8</title>
   <desc id="planck-btype-desc">Bits 31, 30 through 25, 24 through 20 and 19 through 15 store immediate bit 12, immediate bits 10 through 5, rs2 and rs1. Bits 14 through 12, 11 through 8, 7 and 6 through 0 store funct3, immediate bits 4 through 1, immediate bit 11 and opcode. The immediate 0100 contributes word bit 10 to encode the signed offset plus eight. The complete word is 0x01c3d463.</desc>
   <g fill="currentColor" font-family="monospace" font-size="15">
@@ -81,12 +79,11 @@ field      i12  i10:5    rs2    rs1   funct3  i4:1   i11  opcode</code></pre>
       <g font-size="19" font-weight="600"><text x="76" y="234">101</text><text x="207" y="234" class="diagram-accent">0100</text><text x="338" y="234">0</text><text x="469" y="234">1100011</text></g>
     </g>
     <text x="14" y="158" class="diagram-muted" font-size="12">LOW WORD BITS</text>
-    <text x="14" y="276" class="diagram-accent">+8 → offset bit 3 → word bit 10</text>
   </g>
 </svg>
-<figcaption aria-hidden="true">The actual B-type encoding of <code>bge t2, t3, done</code>, grouped by fields (not to scale). Highlighted fields carry the signed byte offset.</figcaption>
+<figcaption aria-hidden="true">Highlighted fields carry the signed byte offset (field widths not to scale).</figcaption>
 </figure>
-<p>The <code>i</code> fields are pieces of the signed byte offset. Offset bit 0 is always zero, so it isn’t stored. For +8, only input bit 3 is set. It goes into word bit 10, in the <code>i4:1</code> field.</p>
+<p>The <code>imm</code> fields are pieces of the signed byte offset. Offset bit 0 is always zero, so it isn’t stored. For +8, only input bit 3 is set. It goes into word bit 10, in the <code>imm[4:1]</code> field.</p>
 <p>The whole word is <code>0x01c3d463</code>. Planck writes the least significant byte first, hence <code>63 d4 c3 01</code>. The two <code>nop</code>s follow, each as <code>13 00 00 00</code>, the encoding for adding zero to <code>x0</code> and throwing the result away. Try it on x86-64 Linux with NASM and GNU <code>ld</code> installed. From the <a href="https://github.com/Aneesh495/planck" target="_blank" rel="noopener noreferrer">repository</a>:</p>
 <pre class="sh"><code>make
 cat &gt; /tmp/planck-branch.s &lt;&lt;&#39;ASM&#39;

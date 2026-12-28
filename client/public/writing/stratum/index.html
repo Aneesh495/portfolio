@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="/portfolio-palette.css">
 <link rel="preload" href="/writing/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/writing/essays-8b302290.css">
+<link rel="stylesheet" href="/writing/essays-666de826.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Instrument+Serif:ital@0;1&amp;family=Inter:wght@400;500;600&amp;display=swap">
 <script src="/writing-prefetch.js" defer></script>
 <script src="/writing/controls-33fc1630.js" defer></script>
@@ -53,7 +53,7 @@
 <pre class="text"><code>journal slots       descriptor, payload blocks, commit marker
 journal superblock  head (oldest replayable slot), tail (end of replay range)</code></pre>
 <figure>
-<svg xmlns="http://www.w3.org/2000/svg" class="technical-diagram" viewBox="0 0 544 348" role="img" aria-labelledby="stratum-journal-title" aria-describedby="stratum-journal-desc">
+<svg xmlns="http://www.w3.org/2000/svg" class="technical-diagram" viewBox="13 0 518 348" role="img" aria-labelledby="stratum-journal-title" aria-describedby="stratum-journal-desc">
   <title id="stratum-journal-title">StrataFS journal publication and checkpoint</title>
   <desc id="stratum-journal-desc">Schematic of one transaction beginning with an empty prior replay range. First, descriptor, payload and commit marker are flushed, but the old superblock head and tail still coincide at the start. After the new tail is published, the replay range includes the transaction. Once normal home blocks are written and flushed, checkpoint advances the head to the new tail, leaving the replay range empty again.</desc>
   <g fill="currentColor" font-family="monospace" font-size="15">
@@ -80,10 +80,10 @@ journal superblock  head (oldest replayable slot), tail (end of replay range)</c
       <rect x="14" y="281" width="156" height="29" rx="3"/><rect x="174" y="281" width="196" height="29" rx="3"/><rect x="374" y="281" width="156" height="29" rx="3"/>
     </g>
     <path d="M530 313v13h-8" fill="none" stroke="currentColor" stroke-width="1.5"/>
-    <text x="516" y="331" text-anchor="end" class="diagram-muted">head = new tail · replay range empty</text>
+    <text x="14" y="331" class="diagram-muted">head = new tail · replay range empty</text>
   </g>
 </svg>
-<figcaption aria-hidden="true">Schematic of one transaction with an initially empty replay range. The commit marker is durable before the tail publication makes the records replayable; checkpoint moves the head to the new tail.</figcaption>
+<figcaption aria-hidden="true">One transaction from an empty replay range: records become replayable only after tail publication.</figcaption>
 </figure>
 <p>The descriptor names the destination blocks. The commit marker records the payload checksum. Persisting the new tail is what makes those slots reachable to recovery. After the normal blocks are updated, the checkpoint moves the head up to that tail.</p>
 <p>A separate <a href="https://github.com/Aneesh495/stratum/blob/4ae3b74a75823e3b7f2df15b75c5e8f2812ed754/scripts/test_storage_cache.py" target="_blank" rel="noopener noreferrer">storage-cache test</a> makes QEMU return <code>EIO</code> on a disk flush. The fixture starts with a file containing <code>stable</code>. The test checks that the failed append reports the error and that subsequent mutations are refused until remount. After a reboot, the file must still contain only <code>stable</code>. After a retry and another reboot, it must contain <code>stable</code> followed by <code>again</code>. This is an injected device failure; the test makes no claim about a physical disk losing power.</p>

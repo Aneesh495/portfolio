@@ -41,14 +41,9 @@ One place the size decision gets interesting is `li`, shorthand for putting a nu
 
 The guest recognizes `t2` and `t3` only as register numbers 7 and 28. The [branch packer](https://github.com/Aneesh495/planck/blob/605cffaf52d67a5f29db4128f2aa821ac202c6d3/src/core/bits.asm#L224-L252) puts those numbers and the branch selector into a 32-bit instruction. The offset gets the spaces that are left. This is the B-type layout, from the high end of the word to the low end:
 
-```text
-word bits  31   30:25   24:20  19:15  14:12   11:8    7    6:0
-field      i12  i10:5    rs2    rs1   funct3  i4:1   i11  opcode
-```
+![Highlighted fields carry the signed byte offset (field widths not to scale).](diagrams/planck-btype.svg)
 
-![The actual B-type encoding of `bge t2, t3, done`, grouped by fields (not to scale). Highlighted fields carry the signed byte offset.](diagrams/planck-btype.svg)
-
-The `i` fields are pieces of the signed byte offset. Offset bit 0 is always zero, so it isn't stored. For +8, only input bit 3 is set. It goes into word bit 10, in the `i4:1` field.
+The `imm` fields are pieces of the signed byte offset. Offset bit 0 is always zero, so it isn't stored. For +8, only input bit 3 is set. It goes into word bit 10, in the `imm[4:1]` field.
 
 The whole word is `0x01c3d463`. Planck writes the least significant byte first, hence `63 d4 c3 01`. The two `nop`s follow, each as `13 00 00 00`, the encoding for adding zero to `x0` and throwing the result away. Try it on x86-64 Linux with NASM and GNU `ld` installed. From the [repository](https://github.com/Aneesh495/planck):
 
