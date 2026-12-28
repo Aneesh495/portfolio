@@ -42,7 +42,7 @@ journal slots       descriptor, payload blocks, commit marker
 journal superblock  head (oldest replayable slot), tail (end of replay range)
 ```
 
-![Schematic of one transaction with an initially empty replay range. The commit marker is durable before the tail publication makes the records replayable; checkpoint moves the head to the new tail.](diagrams/stratum-journal.svg)
+![One transaction from an empty replay range: records become replayable only after tail publication.](diagrams/stratum-journal.svg)
 
 The descriptor names the destination blocks. The commit marker records the payload checksum. Persisting the new tail is what makes those slots reachable to recovery. After the normal blocks are updated, the checkpoint moves the head up to that tail.
 

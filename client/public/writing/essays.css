@@ -116,12 +116,17 @@ article .mast h1 { line-height: 1.09; }
 .prose blockquote { border-inline-start: 2px solid hsl(var(--border)); margin-inline: 0; padding-inline-start: 1rem; color: hsl(var(--muted-foreground)); }
 .prose figure { margin: 1.8rem 0; text-align: center; }
 .prose img { display: block; max-width: 100%; height: auto; margin-inline: auto; border: 1px solid hsl(var(--border)); border-radius: .3rem; }
-.technical-diagram { display: block; width: 100%; max-width: 34rem; height: auto; margin-inline: auto; color: hsl(var(--foreground)); }
+.technical-diagram { display: block; width: 100%; height: auto; margin-inline: 0; color: hsl(var(--foreground)); }
 .technical-diagram .diagram-muted { fill: hsl(var(--muted-foreground)); }
 .technical-diagram .diagram-immediate { fill: hsl(var(--link) / .075); stroke: hsl(var(--link) / .65); }
 .technical-diagram .diagram-accent { fill: hsl(var(--link)); }
 .technical-diagram .diagram-accent-stroke { stroke: hsl(var(--link)); }
 .prose figcaption { margin: .55rem auto 0; max-width: 37rem; text-wrap: balance; color: hsl(var(--muted-foreground)); font-size: .84em; }
+.prose figure:has(.technical-diagram) { text-align: left; }
+.prose .technical-diagram + figcaption {
+  font-family: Newsreader, Georgia, serif; font-size: .9rem; font-style: italic;
+  margin: .55rem 0 0; max-width: none; text-wrap: pretty; text-align: left;
+}
 .table-wrap { overflow-x: auto; }
 .prose table { width: 100%; border-collapse: collapse; font-size: .9em; }
 .prose th, .prose td { text-align: start; padding: .45rem .6rem; border-bottom: 1px solid hsl(var(--border)); }
