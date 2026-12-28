@@ -8,7 +8,7 @@ const EXPAND_TRANSITION = {
 };
 
 /**
- * Rotating '+' indicator for collapsible rows.
+ * Stateful '+' / '×' indicator for collapsible rows.
  */
 export function ExpandIndicator({
   open,
@@ -20,13 +20,14 @@ export function ExpandIndicator({
   return (
     <span
       className={cn(
-        "inline-block font-mono text-lg leading-none text-foreground/80 transition-[transform,color] duration-200 group-hover:text-foreground",
-        open && "rotate-45 text-foreground",
+        "inline-block font-mono text-lg leading-none text-foreground/80 transition-colors duration-200 group-hover:text-foreground",
+        open && "text-foreground",
         className
       )}
-      aria-hidden
+      data-expand-indicator
+      aria-hidden="true"
     >
-      +
+      {open ? "×" : "+"}
     </span>
   );
 }

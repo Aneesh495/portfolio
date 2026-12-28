@@ -173,8 +173,22 @@ try {
   const firstProject = projectsSection.getByRole("button", { name: "Expand Stratum OS" });
   await firstProject.focus();
   assert.notEqual(await firstProject.evaluate(el => getComputedStyle(el).outlineStyle), "none");
+  assert.equal(await firstProject.locator("[data-expand-indicator]").textContent(), "+");
   await firstProject.press("Enter");
-  await projectsSection.getByRole("button", { name: "Collapse Stratum OS" }).press("Space");
+  const collapseProject = projectsSection.getByRole("button", { name: "Collapse Stratum OS" });
+  assert.equal(await collapseProject.getAttribute("aria-expanded"), "true");
+  assert.equal(await collapseProject.locator("[data-expand-indicator]").textContent(), "×");
+  await collapseProject.press("Space");
+  assert.equal(await firstProject.getAttribute("aria-expanded"), "false");
+  assert.equal(await firstProject.locator("[data-expand-indicator]").textContent(), "+");
+  const expandAmazon = page.getByRole("button", { name: "Expand Amazon", exact: true });
+  await expandAmazon.press("Enter");
+  const collapseAmazon = page.getByRole("button", { name: "Collapse Amazon", exact: true });
+  assert.equal(await collapseAmazon.getAttribute("aria-expanded"), "true");
+  assert.equal(await collapseAmazon.locator("[data-expand-indicator]").textContent(), "×");
+  await collapseAmazon.press("Space");
+  assert.equal(await expandAmazon.getAttribute("aria-expanded"), "false");
+  assert.equal(await expandAmazon.locator("[data-expand-indicator]").textContent(), "+");
 
   await notes.click();
   assert.equal(new URL(page.url()).pathname, '/writing/');
@@ -309,6 +323,16 @@ try {
   for (let i = 0; i < slugs.length; i++) {
     await page.goto(origin + "/writing/" + slugs[i] + "/");
     assert.equal(await page.locator("h1").textContent(), titles[i]);
+    const diagram = page.locator(".technical-diagram");
+    const expectedDiagram = {stratum: "StrataFS journal publication and checkpoint", planck: "RISC-V B-type encoding of bge t2, t3, +8"}[slugs[i]];
+    assert.equal(await diagram.count(), expectedDiagram ? 1 : 0);
+    if (expectedDiagram) {
+      assert.equal(await page.getByRole("img", {name: expectedDiagram, exact: true}).count(), 1);
+      const bounds = await diagram.boundingBox();
+      const proseBounds = await page.locator(".prose").boundingBox();
+      assert.ok(bounds && proseBounds && bounds.x >= proseBounds.x && bounds.x + bounds.width <= proseBounds.x + proseBounds.width + 1);
+      assert.equal(await diagram.locator("desc").count(), 1);
+    }
     const proseFont = await page.locator(".prose p").first().evaluate(el => getComputedStyle(el).fontFamily);
     assert.match(proseFont, /^Newsreader/);
     assert.match(await page.locator("h1").evaluate(el => getComputedStyle(el).fontFamily), /Instrument Serif/);
@@ -492,11 +516,17 @@ try {
     const scroller = page.getByRole("region", { name: "Code sample, scroll horizontally" }).filter({ hasText: excerpt });
     await scroller.waitFor();
     const overflowCue = scroller.locator("..").locator(".code-overflow");
+    const copy = scroller.locator("..").getByRole("button", {name: "Copy code"});
+    const [beforeScroll, beforeCopy] = await Promise.all([scroller.boundingBox(), copy.boundingBox()]);
+    assert.ok(beforeCopy && beforeScroll && beforeCopy.x >= beforeScroll.x + beforeScroll.width + 8,
+      "Copy control must be outside even the longest horizontally scrolling first line");
     assert.equal(await overflowCue.innerText(), "Scroll for more →");
     await scroller.focus();
     await scroller.evaluate(pre => { pre.scrollLeft = pre.scrollWidth; });
     await overflowCue.filter({ hasText: "← Scroll back" }).waitFor();
-    const [cueBox, scrollBox] = await Promise.all([overflowCue.boundingBox(), scroller.boundingBox()]);
+    const [cueBox, scrollBox, afterCopy] = await Promise.all([overflowCue.boundingBox(), scroller.boundingBox(), copy.boundingBox()]);
+    assert.ok(afterCopy && scrollBox && afterCopy.x >= scrollBox.x + scrollBox.width + 8,
+      "Copy control must stay clear of the scrolled code");
     assert.ok(cueBox && scrollBox && cueBox.y >= scrollBox.y + scrollBox.height,
       "Scroll hint must not overlap the scrollbar");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);

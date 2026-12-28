@@ -17,7 +17,7 @@ def h(value):
     return html.escape(value, quote=True)
 
 
-def shell(title, description, path, content, stylesheet, article=False):
+def shell(title, description, path, content, stylesheet, controls, article=False):
     url = ORIGIN + path
     og_type = "article" if article else "website"
     back = '<span class="breadcrumbs"><a href="/">Aneesh Krishna</a><span aria-hidden="true">/</span><a href="/writing/">All notes</a></span>' if article else '<a href="/">← Aneesh Krishna</a>'
@@ -39,7 +39,7 @@ def shell(title, description, path, content, stylesheet, article=False):
 {preload}<link rel="stylesheet" href="/writing/{stylesheet}">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Instrument+Serif:ital@0;1&amp;family=Inter:wght@400;500;600&amp;display=swap">
 <script src="/writing-prefetch.js" defer></script>
-<script src="/writing/controls.js?v=2" defer></script>
+<script src="/writing/{controls}" defer></script>
 <meta property="og:type" content="{og_type}">
 <meta property="og:title" content="{h(title)}">
 <meta property="og:description" content="{h(description)}">
@@ -74,10 +74,20 @@ def neighbor(essays, i, direction, arrow):
     )
 
 
+def inline_diagram(match):
+    name = match[1]
+    svg = (SOURCE / "diagrams" / name).read_text(encoding="utf-8").strip()
+    assert svg.startswith("<svg") and svg.endswith("</svg>"), f"Invalid diagram: {name}"
+    return svg
+
+
 def build():
     stylesheet_bytes = (OUT / "essays.css").read_bytes()
     stylesheet = f"essays-{hashlib.sha256(stylesheet_bytes).hexdigest()[:8]}.css"
     (OUT / stylesheet).write_bytes(stylesheet_bytes)
+    controls_bytes = (OUT / "controls.js").read_bytes()
+    controls = f"controls-{hashlib.sha256(controls_bytes).hexdigest()[:8]}.js"
+    (OUT / controls).write_bytes(controls_bytes)
     essays = json.loads((SOURCE / "essays.json").read_text(encoding="utf-8"))
     entries = []
     for index, essay in enumerate(essays, 1):
@@ -95,6 +105,9 @@ def build():
             check=True,
         ).stdout
         rendered = rendered.replace("<table>", '<div class="table-wrap" tabindex="0" role="region" aria-label="Table"><table>').replace("</table>", "</table></div>")
+        # Only in-repository, intentionally named technical diagrams are inlined.
+        rendered = re.sub(r'<img src="diagrams/(planck-btype\.svg|stratum-journal\.svg)" alt="[^"]*"\s*/?>',
+                          inline_diagram, rendered)
         rendered = rendered.replace("<img ", '<img loading="lazy" decoding="async" ')
         rendered = re.sub(r'<a href="([^"]+)"', external_link, rendered)
         path = f"/writing/{slug}/"
@@ -113,7 +126,7 @@ def build():
 <footer class="foot"><nav class="essay-neighbors" aria-label="Adjacent essays">{prev}{following}</nav></footer>"""
         target = OUT / slug / "index.html"
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(shell(title, description, path, content, stylesheet, article=True), encoding="utf-8")
+        target.write_text(shell(title, description, path, content, stylesheet, controls, article=True), encoding="utf-8")
         entries.append(f'<li><a href="{path}"><span class="slot">{index:02d}</span><span><span class="eyebrow">{h(project)} · {h(essay["field"])}</span><span class="row-title">{h(title)}</span><span class="summary">{h(description)}</span></span><span class="arrow" aria-hidden="true">→</span></a></li>')
     description = "Six essays on the engineering inside my projects."
     rows = "\n".join(entries)
@@ -127,7 +140,7 @@ def build():
 </ol>
 </main>
 <footer class="foot index-foot"><a href="/#projects">← Projects</a></footer>"""
-    (OUT / "index.html").write_text(shell("Engineering notes", description, "/writing/", index, stylesheet), encoding="utf-8")
+    (OUT / "index.html").write_text(shell("Engineering notes", description, "/writing/", index, stylesheet, controls), encoding="utf-8")
 
 
 if __name__ == "__main__":

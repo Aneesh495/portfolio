@@ -42,6 +42,8 @@ journal slots       descriptor, payload blocks, commit marker
 journal superblock  head (oldest replayable slot), tail (end of replay range)
 ```
 
+![Schematic of one transaction with an initially empty replay range. The commit marker is durable before the tail publication makes the records replayable; checkpoint moves the head to the new tail.](diagrams/stratum-journal.svg)
+
 The descriptor names the destination blocks. The commit marker records the payload checksum. Persisting the new tail is what makes those slots reachable to recovery. After the normal blocks are updated, the checkpoint moves the head up to that tail.
 
 A separate [storage-cache test](https://github.com/Aneesh495/stratum/blob/4ae3b74a75823e3b7f2df15b75c5e8f2812ed754/scripts/test_storage_cache.py) makes QEMU return `EIO` on a disk flush. The fixture starts with a file containing `stable`. The test checks that the failed append reports the error and that subsequent mutations are refused until remount. After a reboot, the file must still contain only `stable`. After a retry and another reboot, it must contain `stable` followed by `again`. This is an injected device failure; the test makes no claim about a physical disk losing power.
