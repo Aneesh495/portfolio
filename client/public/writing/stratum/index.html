@@ -53,7 +53,7 @@
 <pre class="text"><code>journal slots       descriptor, payload blocks, commit marker
 journal superblock  head (oldest replayable slot), tail (end of replay range)</code></pre>
 <figure>
-<svg xmlns="http://www.w3.org/2000/svg" class="technical-diagram" viewBox="0 0 544 348" role="img" aria-labelledby="stratum-journal-title stratum-journal-desc">
+<svg xmlns="http://www.w3.org/2000/svg" class="technical-diagram" viewBox="0 0 544 348" role="img" aria-labelledby="stratum-journal-title" aria-describedby="stratum-journal-desc">
   <title id="stratum-journal-title">StrataFS journal publication and checkpoint</title>
   <desc id="stratum-journal-desc">Schematic of one transaction beginning with an empty prior replay range. First, descriptor, payload and commit marker are flushed, but the old superblock head and tail still coincide at the start. After the new tail is published, the replay range includes the transaction. Once normal home blocks are written and flushed, checkpoint advances the head to the new tail, leaving the replay range empty again.</desc>
   <g fill="currentColor" font-family="monospace" font-size="15">
