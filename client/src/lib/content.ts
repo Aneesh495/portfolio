@@ -44,19 +44,6 @@ export const EXPERIENCES = [
     ],
     technologies: ["PyTorch", "Kubernetes", "Azure", "MLOps"],
   },
-  {
-    id: "stealth",
-    company: "Stealth Startup",
-    role: "Multiplayer Engineering",
-    period: "2024",
-    location: "Startup",
-    summary: "Multiplayer synchronization and engine internals",
-    bullets: [
-      "Game-state synchronization across realtime multiplayer sessions",
-      "Rebuilt the entity-component system around event-driven updates and object pooling",
-    ],
-    technologies: ["ECS", "Networking"],
-  },
 ];
 
 export const PROJECTS = [
