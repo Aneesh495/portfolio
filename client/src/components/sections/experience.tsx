@@ -43,7 +43,7 @@ export default function Experience() {
           return (
             <article key={job.id}>
               {hasDetails ? (
-                <button type="button" className={`${rowClass} -mx-2 w-[calc(100%+1rem)] rounded-md px-2 [@media(hover:hover)]:hover:bg-secondary/60 focus-visible:bg-secondary/60`} onClick={() => toggle(job.id)} aria-expanded={open}>
+                <button type="button" className={`${rowClass} -mx-2 w-[calc(100%+1rem)] rounded-md px-2 [@media(hover:hover)]:hover:bg-secondary/60 focus-visible:bg-secondary/60`} onClick={() => toggle(job.id)} aria-expanded={open} aria-label={`${open ? "Collapse" : "Expand"} ${job.company}`}>
                   {heading}
                 </button>
               ) : (

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="technical-diagram" viewBox="0 0 544 286" role="img" aria-labelledby="planck-btype-title" aria-describedby="planck-btype-desc">
+  <title id="planck-btype-title">RISC-V B-type encoding of bge t2, t3, +8</title>
+  <desc id="planck-btype-desc">Bits 31, 30 through 25, 24 through 20 and 19 through 15 store immediate bit 12, immediate bits 10 through 5, rs2 and rs1. Bits 14 through 12, 11 through 8, 7 and 6 through 0 store funct3, immediate bits 4 through 1, immediate bit 11 and opcode. The immediate 0100 contributes word bit 10 to encode the signed offset plus eight. The complete word is 0x01c3d463.</desc>
+  <g fill="currentColor" font-family="monospace" font-size="15">
+    <text x="14" y="24" class="diagram-muted">B-TYPE INSTRUCTION</text>
+    <text x="530" y="24" text-anchor="end" font-weight="600">0x01c3d463</text>
+    <text x="14" y="48" class="diagram-muted" font-size="12">HIGH WORD BITS</text>
+    <g fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="1">
+      <rect x="14" y="58" width="124" height="82" rx="4" class="diagram-immediate"/>
+      <rect x="145" y="58" width="124" height="82" rx="4" class="diagram-immediate"/>
+      <rect x="276" y="58" width="124" height="82" rx="4"/>
+      <rect x="407" y="58" width="124" height="82" rx="4"/>
+      <rect x="14" y="168" width="124" height="82" rx="4"/>
+      <rect x="145" y="168" width="124" height="82" rx="4" class="diagram-immediate"/>
+      <rect x="276" y="168" width="124" height="82" rx="4" class="diagram-immediate"/>
+      <rect x="407" y="168" width="124" height="82" rx="4"/>
+    </g>
+    <g text-anchor="middle">
+      <g class="diagram-muted" font-size="13"><text x="76" y="77">31</text><text x="207" y="77">30–25</text><text x="338" y="77">24–20</text><text x="469" y="77">19–15</text></g>
+      <text x="76" y="98" class="diagram-accent">imm[12]</text><text x="207" y="98" class="diagram-accent">imm[10:5]</text><text x="338" y="98">rs2 (t3)</text><text x="469" y="98">rs1 (t2)</text>
+      <g font-size="19" font-weight="600"><text x="76" y="124">0</text><text x="207" y="124">000000</text><text x="338" y="124">11100</text><text x="469" y="124">00111</text></g>
+      <g class="diagram-muted" font-size="13"><text x="76" y="187">14–12</text><text x="207" y="187">11–8</text><text x="338" y="187">7</text><text x="469" y="187">6–0</text></g>
+      <text x="76" y="208">funct3</text><text x="207" y="208" class="diagram-accent">imm[4:1]</text><text x="338" y="208" class="diagram-accent">imm[11]</text><text x="469" y="208">opcode</text>
+      <g font-size="19" font-weight="600"><text x="76" y="234">101</text><text x="207" y="234" class="diagram-accent">0100</text><text x="338" y="234">0</text><text x="469" y="234">1100011</text></g>
+    </g>
+    <text x="14" y="158" class="diagram-muted" font-size="12">LOW WORD BITS</text>
+    <text x="14" y="276" class="diagram-accent">+8 → offset bit 3 → word bit 10</text>
+  </g>
+</svg>

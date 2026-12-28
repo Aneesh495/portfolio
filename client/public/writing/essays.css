@@ -74,8 +74,8 @@ article .mast h1 { line-height: 1.09; }
 .code-frame {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 2.6rem;
-  column-gap: .5rem;
+  grid-template-columns: minmax(0, 1fr) 2.75rem;
+  column-gap: .75rem;
   margin-block: 1em;
   background: hsl(var(--secondary));
   border: 1px solid hsl(var(--border));
@@ -83,6 +83,8 @@ article .mast h1 { line-height: 1.09; }
 }
 .code-frame pre {
   grid-column: 1; grid-row: 1;
+  min-inline-size: 0; max-inline-size: 100%;
+  overflow-x: auto; overscroll-behavior-inline: contain;
   margin: 0; padding: .85rem .65rem .85rem .85rem;
   border: 0; background: transparent;
   scrollbar-color: hsl(var(--muted-foreground)) hsl(var(--secondary)); scrollbar-width: thin;
@@ -100,6 +102,7 @@ article .mast h1 { line-height: 1.09; }
 .copy-code {
   grid-column: 2; grid-row: 1; place-self: start center;
   display: grid; place-items: center; width: 2rem; height: 2rem; margin-top: .25rem;
+  background: hsl(var(--secondary));
 }
 .copy-feedback {
   background: hsl(var(--secondary)); color: hsl(var(--foreground));
@@ -113,6 +116,11 @@ article .mast h1 { line-height: 1.09; }
 .prose blockquote { border-inline-start: 2px solid hsl(var(--border)); margin-inline: 0; padding-inline-start: 1rem; color: hsl(var(--muted-foreground)); }
 .prose figure { margin: 1.8rem 0; text-align: center; }
 .prose img { display: block; max-width: 100%; height: auto; margin-inline: auto; border: 1px solid hsl(var(--border)); border-radius: .3rem; }
+.technical-diagram { display: block; width: 100%; max-width: 34rem; height: auto; margin-inline: auto; color: hsl(var(--foreground)); }
+.technical-diagram .diagram-muted { fill: hsl(var(--muted-foreground)); }
+.technical-diagram .diagram-immediate { fill: hsl(var(--link) / .075); stroke: hsl(var(--link) / .65); }
+.technical-diagram .diagram-accent { fill: hsl(var(--link)); }
+.technical-diagram .diagram-accent-stroke { stroke: hsl(var(--link)); }
 .prose figcaption { margin: .55rem auto 0; max-width: 37rem; text-wrap: balance; color: hsl(var(--muted-foreground)); font-size: .84em; }
 .table-wrap { overflow-x: auto; }
 .prose table { width: 100%; border-collapse: collapse; font-size: .9em; }
