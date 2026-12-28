@@ -341,6 +341,42 @@ try {
         const style = await caption.evaluate(el => {const s = getComputedStyle(el);return [s.textAlign,s.fontFamily,s.fontSize,s.lineHeight];});
         assert.equal(style[0], "left");assert.match(style[1], /^Newsreader/);
         if (width === 1440) assert.ok(cap.height <= parseFloat(style[3]) + 1, "Desktop caption should occupy one line");
+        await page.evaluate(() => document.fonts.ready);
+        const rhythm = await diagram.evaluate((svg, slug) => {
+          const fig = svg.parentElement;
+          const caption = svg.nextElementSibling;
+          const preceding = fig.previousElementSibling;
+          const following = fig.nextElementSibling;
+          const box = el => el.getBoundingClientRect();
+          const ink = () => box(svg.querySelector("g"));
+          const measure = () => ({
+            above: ink().top - box(preceding).bottom,
+            caption: box(caption).top - ink().bottom,
+            after: box(following).top - box(caption).bottom,
+            width: box(svg).width,
+            clippedTop: box(svg).top - ink().top,
+            clippedBottom: ink().bottom - box(svg).bottom,
+          });
+          const current = svg.getAttribute("viewBox");
+          const updated = measure();
+          // A larger previous viewBox is the controlled old layout.
+          svg.setAttribute("viewBox", slug === "planck" ? "13 0 518 253" : "13 0 518 348");
+          const previous = measure();
+          svg.setAttribute("viewBox", current);
+          return { current, updated, previous };
+        }, slugs[i]);
+        const { current, updated, previous } = rhythm;
+        const planck = slugs[i] === "planck";
+        assert.equal(current, planck ? "13 10 518 243" : "13 0 518 336");
+        assert.ok(updated.clippedTop <= 1 && updated.clippedBottom <= 1,
+          "Trimmed viewBox must retain all diagram text: " + JSON.stringify(rhythm));
+        const shrink = (planck ? 10 : 12) * updated.width / 518;
+        const actual = planck ? previous.above - updated.above : previous.caption - updated.caption;
+        assert.ok(Math.abs(actual - shrink) < 1.5, "Remove only requested whitespace: " + JSON.stringify(rhythm));
+        assert.ok(Math.abs(updated.after - previous.after) < 1 &&
+          Math.abs(planck ? updated.caption - previous.caption : updated.above - previous.above) < 1,
+          "Preserve good surrounding spacing: " + JSON.stringify(rhythm));
+        console.log(`${slugs[i]} figure rhythm at ${width}px: trimmed ${actual.toFixed(1)}px; after gap ${updated.after.toFixed(1)}px`);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
       }
       await page.setViewportSize(originalViewport);
